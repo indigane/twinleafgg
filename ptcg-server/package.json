@@ -9,6 +9,7 @@
     "compile": "tsc && tsc -p tsconfig.dist.json",
     "build": "npm run lint && npm run test && npm run compile",
     "build:prod": "npm run compile",
+    "build:browser": "tsc -p tsconfig.browser.json",
     "build:joe": "tsc && tsc -p tsconfig.json",
     "build:start": "tsc && tsc -p tsconfig.json && npm run start",
     "start": "node --expose-gc --max-old-space-size=2048 start.js",

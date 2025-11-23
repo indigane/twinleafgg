@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "outDir": "dist-browser",
+    "target": "es2020",
+    "moduleResolution": "node",
+    "paths": {
+      "./game/core/match-recorder": ["./browser/match-recorder"]
+    }
+  },
+  "include": [
+    "src/browser/**/*.ts",
+    "src/game/**/*.ts"
+  ]
+}
