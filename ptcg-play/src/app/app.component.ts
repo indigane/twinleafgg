@@ -10,6 +10,8 @@ import { AlertService } from './shared/alert/alert.service';
 import { LoginRememberService } from './login/login-remember.service';
 import { LoginService } from './api/services/login.service';
 import { SessionService } from './shared/session/session.service';
+import { AbstractSocketService } from './api/abstract-socket.service';
+import { OfflineSocketService } from './api/offline-socket.service';
 import { SocketService } from './api/socket.service';
 import { TranslateService } from '@ngx-translate/core';
 import { environment } from '../environments/environment';
@@ -40,7 +42,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private loginRememberService: LoginRememberService,
     private router: Router,
     private sessionService: SessionService,
-    private socketService: SocketService,
+    private socketService: AbstractSocketService,
     private translate: TranslateService,
     private snackBar: MatSnackBar,
     private reconnectionDialogService: ReconnectionDialogService
@@ -55,6 +57,12 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit() {
+
+    if (environment.offline && this.socketService instanceof OfflineSocketService) {
+      const worker = new Worker(new URL('../../workers/game-engine.worker', import.meta.url), { type: 'module' });
+      this.socketService.setWorker(worker);
+    }
+
     this.authToken$
       .pipe(untilDestroyed(this))
       .subscribe(authToken => {

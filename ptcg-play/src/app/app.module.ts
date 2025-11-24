@@ -9,7 +9,11 @@ import { io, Socket } from 'socket.io-client';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { ApiModule } from './api/api.module';
+import { AbstractSocketService } from './api/abstract-socket.service';
+import { OfflineSocketService } from './api/offline-socket.service';
+import { SocketService } from './api/socket.service';
 import { AppComponent } from './app.component';
+import { environment } from '../environments/environment';
 import { DeckModule } from './deck/deck.module';
 import { FriendsModule } from './friends/friends.module';
 import { GamesModule } from './games/games.module';
@@ -59,6 +63,14 @@ import { MaintenanceModule } from './maintenance/maintenance.module';
       }
     }),
     BrowserAnimationsModule,
+  ],
+  providers: [
+    SocketService,
+    OfflineSocketService,
+    {
+      provide: AbstractSocketService,
+      useClass: environment.offline ? OfflineSocketService : SocketService,
+    }
   ],
   bootstrap: [AppComponent]
 })

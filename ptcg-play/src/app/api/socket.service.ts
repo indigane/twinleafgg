@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApiErrorEnum, Format } from 'ptcg-server';
+import { AbstractSocketService } from './abstract-socket.service';
 import { BehaviorSubject, Observable, throwError, timer, Subject } from 'rxjs';
 import { Socket, io } from 'socket.io-client';
 import { timeout, catchError, retry, takeUntil, switchMap, tap } from 'rxjs/operators';
@@ -36,7 +37,7 @@ interface ReconnectionEvent {
 }
 
 @Injectable()
-export class SocketService {
+export class SocketService extends AbstractSocketService {
 
   public socket: Socket;
   private callbacks: { event: string, fn: any }[] = [];
