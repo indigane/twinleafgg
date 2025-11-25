@@ -56,11 +56,12 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
-  public ngOnInit() {
+  private worker: Worker;
 
+  public ngOnInit() {
     if (environment.offline && this.socketService instanceof OfflineSocketService) {
-      const worker = new Worker(new URL('../../workers/game-engine.worker', import.meta.url), { type: 'module' });
-      this.socketService.setWorker(worker);
+      this.worker = new Worker(new URL('../../workers/game-engine.worker', import.meta.url), { type: 'module' });
+      this.socketService.setWorker(this.worker);
     }
 
     this.authToken$
@@ -120,6 +121,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    if (this.worker) {
+      this.worker.terminate();
+    }
     this.socketService.disable();
     this.reconnectionDialogService.destroy();
   }
