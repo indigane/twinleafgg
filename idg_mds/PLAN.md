@@ -13,7 +13,8 @@ This file tracks the current execution plan. It should contain as much or as lit
 2. Define an initial browser-first conversion plan for running business logic in-browser. (In Progress)
 3. Break conversion work into rebase-friendly milestones across `ptcg-server` and `ptcg-play`. (Pending)
 4. Define first red/green TDD slices for migration-critical behavior. (Pending)
-5. Refine this plan as implementation discoveries emerge. (Ongoing)
+5. Explicitly de-scope backend features not required for simulation runtime. (Pending)
+6. Refine this plan as implementation discoveries emerge. (Ongoing)
 
 ## Related Files
 - Durable project memory: `AGENTS.md`

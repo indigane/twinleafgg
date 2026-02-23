@@ -30,18 +30,18 @@ Core components:
 Project objective for this fork:
 - Convert the simulator so it can run entirely in-browser, including business logic execution.
 - Keep implementation choices rebase-friendly so ongoing upstream sync remains low-friction.
+- Only migrate functionality required for simulation runtime; backend features not needed by in-browser simulation are out of scope.
 
 Out of scope for this project:
-- Building the eventual single-player product experience that will consume this browser-first simulator.
+- Building the eventual single-player experience that will consume this browser-first simulator.
 
 ## Current Agent Refinements
 - Keep instructions compact but explicit.
 - Optimize for continuity across sessions.
 - Treat `AGENTS.md` as stable guidance and `idg_mds/PLAN.md` as frequently changing execution state.
 - Prefer changes that minimize divergence from upstream structure and interfaces.
-- Use red/green TDD (write failing test, implement, return to green) as the default workflow.
+- Use red/green TDD as the default workflow.
 
 ## Git Commit Identity Convention
-- For commits made by an agent, set `user.name` per commit via CLI flag to the current model ID.
-- Preferred commit pattern: `git -c user.name="<current-model-id>" commit -m "<message>"`.
+- For commits set `user.name` per commit to the current model ID.
 - `user.email` is configured globally.
