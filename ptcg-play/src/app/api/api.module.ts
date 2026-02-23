@@ -20,6 +20,7 @@ import { ResetPasswordService } from './services/reset-password.service';
 import { SleeveService } from './services/sleeve.service';
 import { SharedModule } from '../shared/shared.module';
 import { SocketService } from './socket.service';
+import { SocketGameTransportAdapter } from './socket-game-transport.adapter';
 import { LocalGameTransportService } from './local/local-game-transport.service';
 import { GAME_TRANSPORT, GameTransport } from './game-transport';
 import { environment } from '../../environments/environment';
@@ -47,13 +48,15 @@ import { environment } from '../../environments/environment';
     ResetPasswordService,
     SleeveService,
     SocketService,
+    SocketGameTransportAdapter,
     LocalGameTransportService,
     {
       provide: GAME_TRANSPORT,
-      useFactory: (socketService: SocketService, localTransport: LocalGameTransportService): GameTransport => {
-        return (environment.transportMode as 'socket' | 'local') === 'local' ? localTransport : socketService;
+      useFactory: (socketTransport: SocketGameTransportAdapter, localTransport: LocalGameTransportService): GameTransport => {
+        const transportMode = (environment as { transportMode?: 'socket' | 'local' }).transportMode ?? 'socket';
+        return transportMode === 'local' ? localTransport : socketTransport;
       },
-      deps: [SocketService, LocalGameTransportService]
+      deps: [SocketGameTransportAdapter, LocalGameTransportService]
     }
   ]
 })
