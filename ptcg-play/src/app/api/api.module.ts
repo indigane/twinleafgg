@@ -25,6 +25,33 @@ import { LocalGameTransportService } from './local/local-game-transport.service'
 import { GAME_TRANSPORT, GameTransport } from './game-transport';
 import { environment } from '../../environments/environment';
 
+const TRANSPORT_MODE_STORAGE_KEY = 'ptcg_transport_mode';
+
+function resolveTransportMode(): 'socket' | 'local' {
+  const envMode = (environment as { transportMode?: 'socket' | 'local' }).transportMode;
+  if (envMode === 'socket' || envMode === 'local') {
+    return envMode;
+  }
+
+  try {
+    if (typeof window !== 'undefined') {
+      const queryMode = new URLSearchParams(window.location.search).get('transport');
+      if (queryMode === 'socket' || queryMode === 'local') {
+        return queryMode;
+      }
+
+      const storedMode = window.localStorage.getItem(TRANSPORT_MODE_STORAGE_KEY);
+      if (storedMode === 'socket' || storedMode === 'local') {
+        return storedMode;
+      }
+    }
+  } catch {
+    // Ignore non-browser environments.
+  }
+
+  return 'socket';
+}
+
 @NgModule({
   imports: [
     BrowserModule,
@@ -53,7 +80,7 @@ import { environment } from '../../environments/environment';
     {
       provide: GAME_TRANSPORT,
       useFactory: (socketTransport: SocketGameTransportAdapter, localTransport: LocalGameTransportService): GameTransport => {
-        const transportMode = (environment as { transportMode?: 'socket' | 'local' }).transportMode ?? 'socket';
+        const transportMode = resolveTransportMode();
         return transportMode === 'local' ? localTransport : socketTransport;
       },
       deps: [SocketGameTransportAdapter, LocalGameTransportService]

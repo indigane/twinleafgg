@@ -51,6 +51,13 @@ Expected startup signal:
 
 `start:local` uses `ptcg-play/src/environments/environment.local.ts` (`apiUrl: http://localhost:8080`).
 
+## Local Browser Transport Toggle
+- Default transport remains socket.
+- To force in-browser local transport without editing environment files, set one of:
+  - URL query: `?transport=local`
+  - Local storage key: `ptcg_transport_mode=local`
+- To switch back, use `?transport=socket` or set `ptcg_transport_mode=socket`.
+
 ## Build Verification Commands
 - Server compile: `make server-compile`
 - Server tests: `make server-test`
