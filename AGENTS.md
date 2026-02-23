@@ -39,8 +39,9 @@ Out of scope for this project:
 - Keep instructions compact but explicit.
 - Optimize for continuity across sessions.
 - Treat `AGENTS.md` as stable guidance and `idg_mds/PLAN.md` as frequently changing execution state.
-- Prefer changes that minimize divergence from upstream structure and interfaces.
+- Prefer changes that minimize divergence from upstream structure and interfaces to make rebases as effortless as possible.
 - Use red/green TDD as the default workflow.
+- Playwright is available in this environment; use it for browser-level verification when relevant.
 
 ## Git Commit Identity Convention
 - For commits set `user.name` per commit to the current model ID.

@@ -38,6 +38,10 @@ Thumbs.db
 .claude/
 
 *.md
+!AGENTS.md
+!idg_mds/
+!idg_mds/*.md
+!idg_mds/**/*.md
 
 # Python
 /__pycache__

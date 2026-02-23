@@ -10,12 +10,48 @@ This file tracks the current execution plan. It should contain as much or as lit
 
 ## Current Plan
 1. Capture durable project framing in `AGENTS.md`. (Done)
-2. Define an initial browser-first conversion plan for running business logic in-browser. (In Progress)
-3. Break conversion work into rebase-friendly milestones across `ptcg-server` and `ptcg-play`. (Pending)
-4. Define first red/green TDD slices for migration-critical behavior. (Pending)
-5. Explicitly de-scope backend features not required for simulation runtime. (Pending)
-6. Refine this plan as implementation discoveries emerge. (Ongoing)
+2. Validate local dev setup for current architecture (server + client) and record reproducible commands. (Done)
+3. Define browser-first target architecture with clear runtime boundaries. (In Progress)
+4. Execute migration in rebase-friendly slices that preserve upstream structure where possible. (Pending)
+5. Implement and verify migration slices with red/green TDD by behavior area. (Pending)
+6. Keep de-scoping discipline: do not migrate backend features not required for simulation runtime. (Ongoing)
+7. Refine this plan continuously based on implementation feedback. (Ongoing)
+
+## Current Baseline Findings
+- `ptcg-play` depends on `ptcg-server` via `file:../ptcg-server`; server compile must happen before (or be followed by) client install.
+- Local backend can run with SQLite via inline env vars; fresh DB filename avoids FK startup issues.
+- Local frontend runs with `start:local` and targets `http://localhost:8080`.
+- Current baseline includes Sass/budget warnings; builds are still usable for migration work.
+
+## Browser-First Conversion Plan (Initial)
+1. Boundary mapping (types + runtime paths)
+   - Enumerate which `ptcg-server` exports are simulation-runtime critical vs backend-only.
+   - Lock an explicit "in-browser runtime contract" (game core + actions + serialization + card/format metadata).
+2. Shared runtime extraction (minimal divergence)
+   - Introduce a stable boundary module inside `ptcg-server` for browser-safe runtime pieces.
+   - Keep existing server entrypoints intact; avoid broad file moves to reduce rebase conflict risk.
+3. Transport abstraction in `ptcg-play`
+   - Add an application-level transport interface for game commands/events.
+   - Keep existing socket transport as one implementation; add in-browser transport as a second implementation.
+4. In-browser engine host
+   - Instantiate and drive core game logic in-browser through the new transport contract.
+   - Start with single active game flow; defer non-essential multiplayer/network concerns.
+5. Backend dependency de-scope
+   - Replace or stub server-only concerns (auth, persistent storage, ranking, messages, avatars upload, etc.) where not needed for simulation runtime.
+   - Keep these de-scopes explicit and reversible.
+6. Integration hardening
+   - Validate parity of prompts/actions/state transitions between socket-backed and browser-backed modes.
+   - Add guardrails around performance, memory, and deterministic replay/state serialization behavior.
+
+## Red/Green TDD Slices (First Set)
+- Slice A: browser-safe runtime import surface compiles and loads in `ptcg-play`.
+- Slice B: single game creation + join + first-turn action loop executes in-browser.
+- Slice C: prompt resolution path (prompt encode/decode/validate) matches existing behavior.
+- Slice D: state serialization roundtrip parity check for representative game states.
+- Slice E: reconnect-like resume behavior in-browser session state (without server).
+- Slice F: explicit tests proving non-runtime backend features are not required for simulation path.
 
 ## Related Files
 - Durable project memory: `AGENTS.md`
 - Working planning state: `idg_mds/PLAN.md`
+- Local setup notes: `idg_mds/DEV_SETUP.md`
