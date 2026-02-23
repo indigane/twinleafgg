@@ -44,6 +44,10 @@ Out of scope for this project:
 - Use red/green TDD as the default workflow.
 - Playwright is available in this environment; use it for browser-level verification when relevant.
 
+## Local Toolchain Notes
+- Host Node is currently v22, while project engines target <=18.
+- Prefer Node 18 for project scripts using the root `Makefile` targets (which wrap npm via `npx -p node@18 -p npm@10`).
+
 ## Git Commit Identity Convention
 - For commits set `user.name` per commit to the current model ID.
 - `user.email` is configured globally.

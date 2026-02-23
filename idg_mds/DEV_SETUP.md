@@ -6,15 +6,25 @@ Quick local setup notes validated in this repo for running the current server/cl
 ## Environment Notes
 - Node in this container is `v22.22.0`; project engines target Node 12-18.
 - `ptcg-play` install warns on engine mismatch under Node 22 but still builds/runs.
+- Prefer running project commands through Node 18 wrappers (via `make`) for better compatibility.
 - Keep server and client in separate terminals.
+
+## Preferred Command Wrapper (Node 18)
+- This repo includes a root `Makefile` that runs npm scripts with Node 18 + npm 10 via `npx`.
+- Use these targets for repeatable local commands:
+  - `make server-install`
+  - `make server-compile`
+  - `make server-test`
+  - `make play-install`
+  - `make play-build-local`
 
 ## One-Time Install
 1. Install server deps:
-   - `cd ptcg-server && npm install`
+   - `make server-install`
 2. Build server package artifacts consumed by client (`dist/` + `output/`):
-   - `npm run compile`
+   - `make server-compile`
 3. Install client deps after server compile so `file:../ptcg-server` resolves correctly:
-   - `cd ../ptcg-play && npm install`
+   - `make play-install`
 
 ## Run Backend (SQLite, local)
 From `ptcg-server`:
@@ -42,8 +52,9 @@ Expected startup signal:
 `start:local` uses `ptcg-play/src/environments/environment.local.ts` (`apiUrl: http://localhost:8080`).
 
 ## Build Verification Commands
-- Server compile: `cd ptcg-server && npm run compile`
-- Client build (local config): `cd ptcg-play && npm run build:local`
+- Server compile: `make server-compile`
+- Server tests: `make server-test`
+- Client build (local config): `make play-build-local`
 
 ## Known Baseline Warnings
 - Sass division deprecation warnings in multiple `.scss` files.

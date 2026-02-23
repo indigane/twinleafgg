@@ -29,6 +29,8 @@ This file tracks the current execution plan. It should contain as much or as lit
 - `ptcg-play` depends on `ptcg-server` via `file:../ptcg-server`; server compile must happen before (or be followed by) client install.
 - Local backend can run with SQLite via inline env vars; fresh DB filename avoids FK startup issues.
 - Local frontend runs with `start:local` and targets `http://localhost:8080`.
+- Node 18 compatibility wrappers are now available via root `Makefile` targets and should be preferred for project scripts.
+- Current `ptcg-server` test runner still fails early (TrainerCard constructor runtime error) even via Node 18 wrapper; track separately from browser-first transport work.
 - Current baseline includes Sass/budget warnings; builds are still usable for migration work.
 
 ## Browser-First Conversion Plan (Initial)
