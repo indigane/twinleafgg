@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { Inject, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { filter, switchMap } from 'rxjs/operators';
@@ -20,6 +20,9 @@ import { ResetPasswordService } from './services/reset-password.service';
 import { SleeveService } from './services/sleeve.service';
 import { SharedModule } from '../shared/shared.module';
 import { SocketService } from './socket.service';
+import { LocalGameTransportService } from './local/local-game-transport.service';
+import { GAME_TRANSPORT, GameTransport } from './game-transport';
+import { environment } from '../../environments/environment';
 
 @NgModule({
   imports: [
@@ -43,17 +46,25 @@ import { SocketService } from './socket.service';
     ReplayService,
     ResetPasswordService,
     SleeveService,
-    SocketService
+    SocketService,
+    LocalGameTransportService,
+    {
+      provide: GAME_TRANSPORT,
+      useFactory: (socketService: SocketService, localTransport: LocalGameTransportService): GameTransport => {
+        return (environment.transportMode as 'socket' | 'local') === 'local' ? localTransport : socketService;
+      },
+      deps: [SocketService, LocalGameTransportService]
+    }
   ]
 })
 export class ApiModule {
   constructor(
     mainService: MainService,
     messageService: MessageService,
-    socketService: SocketService
+    @Inject(GAME_TRANSPORT) transport: GameTransport
   ) {
 
-    socketService.connection
+    transport.connection
       .pipe(
         filter(connected => connected),
         switchMap(() => mainService.getCoreInfo())
@@ -61,7 +72,7 @@ export class ApiModule {
       .subscribe(coreInfo => {
         mainService.init(coreInfo);
         messageService.init();
-        socketService.tryRejoinAfterConnect();
+        transport.tryRejoinAfterConnect();
       });
 
   }

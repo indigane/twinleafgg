@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import {
   ClientInfo, GameState, State, CardTarget, StateLog, Replay,
   Base64, StateSerializer, PlayerStats, GamePhase
@@ -13,11 +13,11 @@ import { ApiService } from '../api.service';
 import { LocalGameState, PlayerGameStats } from '../../shared/session/session.interface';
 import { isValidPlayerGameStats, sanitizePlayerGameStats } from '../../shared/session/game-stats.utils';
 import { PlayerStatsResponse } from '../interfaces/game.interface';
-import { SocketService } from '../socket.service';
 import { SessionService } from '../../shared/session/session.service';
 import { BoardInteractionService } from '../../shared/services/board-interaction.service';
 import { SoundService } from '../../shared/services/sound.service';
 import { CardType, PlayerType, StateUtils } from 'ptcg-server';
+import { GAME_TRANSPORT, GameTransport } from '../game-transport';
 
 export interface GameUserInfo {
   gameId: number;
@@ -31,7 +31,7 @@ export class GameService {
     private api: ApiService,
     private alertService: AlertService,
     private sessionService: SessionService,
-    public socketService: SocketService,
+    @Inject(GAME_TRANSPORT) public socketService: GameTransport,
     private translate: TranslateService,
     private boardInteractionService: BoardInteractionService,
     private soundService: SoundService

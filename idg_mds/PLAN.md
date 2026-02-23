@@ -11,11 +11,19 @@ This file tracks the current execution plan. It should contain as much or as lit
 ## Current Plan
 1. Capture durable project framing in `AGENTS.md`. (Done)
 2. Validate local dev setup for current architecture (server + client) and record reproducible commands. (Done)
-3. Define browser-first target architecture with clear runtime boundaries. (In Progress)
-4. Execute migration in rebase-friendly slices that preserve upstream structure where possible. (Pending)
+3. Define browser-first target architecture with clear runtime boundaries. (In Progress - transport seam + runtime contract scaffold landed)
+4. Execute migration in rebase-friendly slices that preserve upstream structure where possible. (In Progress)
 5. Implement and verify migration slices with red/green TDD by behavior area. (Pending)
 6. Keep de-scoping discipline: do not migrate backend features not required for simulation runtime. (Ongoing)
 7. Refine this plan continuously based on implementation feedback. (Ongoing)
+
+## Current Slice Status
+- Slice A (runtime import surface + seam): In Progress
+  - `GameTransport` abstraction added in `ptcg-play` with DI token and local transport scaffold.
+  - `ApiModule`, `MainService`, and `GameService` now consume transport through abstraction.
+  - `ptcg-server/src/browser.ts` added and included in dist build config.
+- Slice B (single local game loop in-browser): Pending
+- Slice C (prompt resolution parity): Pending
 
 ## Current Baseline Findings
 - `ptcg-play` depends on `ptcg-server` via `file:../ptcg-server`; server compile must happen before (or be followed by) client install.

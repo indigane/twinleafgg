@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { GameInfo, CoreInfo, ClientInfo, GameSettings, UserInfo } from 'ptcg-server';
 import { Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
@@ -6,7 +6,7 @@ import { finalize } from 'rxjs/operators';
 import { GameService } from './game.service';
 import { ClientUserData } from '../interfaces/main.interface';
 import { SessionService } from '../../shared/session/session.service';
-import { SocketService } from '../socket.service';
+import { GAME_TRANSPORT, GameTransport } from '../game-transport';
 
 @Injectable()
 export class MainService {
@@ -17,7 +17,7 @@ export class MainService {
   constructor(
     private gameService: GameService,
     private sessionService: SessionService,
-    private socketService: SocketService
+    @Inject(GAME_TRANSPORT) private socketService: GameTransport
   ) { }
 
   public init(coreInfo: CoreInfo): void {

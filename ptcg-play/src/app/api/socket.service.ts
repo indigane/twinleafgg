@@ -8,6 +8,13 @@ import { ApiError } from './api.error';
 import { environment } from '../../environments/environment';
 import { SessionService } from '../shared/session/session.service';
 import { GamePhase } from 'ptcg-server';
+import {
+  GameTransport,
+  ReconnectionConfig,
+  ReconnectionStatus,
+  ReconnectionEvent,
+  TransportMode
+} from './game-transport';
 
 const RECONNECT_GAME_ID_KEY = 'ptcg_reconnect_gameId';
 
@@ -16,31 +23,10 @@ interface SocketResponse<T> {
   data?: T;
 }
 
-interface ReconnectionConfig {
-  maxAutoReconnectAttempts: number;
-  reconnectIntervals: number[];
-  preservationTimeoutMs: number;
-}
-
-interface ReconnectionStatus {
-  isReconnecting: boolean;
-  currentAttempt: number;
-  maxAttempts: number;
-  nextRetryIn: number;
-  lastDisconnectTime: number;
-  error?: string;
-}
-
-interface ReconnectionEvent {
-  type: 'attempting' | 'success' | 'failed' | 'timeout' | 'manual_required';
-  attempt?: number;
-  maxAttempts?: number;
-  nextRetryIn?: number;
-  error?: string;
-}
-
 @Injectable()
-export class SocketService {
+export class SocketService implements GameTransport {
+
+  public readonly mode: TransportMode = 'socket';
 
   public socket: Socket;
   private callbacks: { event: string, fn: any }[] = [];
