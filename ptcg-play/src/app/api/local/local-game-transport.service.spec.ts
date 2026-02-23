@@ -63,7 +63,7 @@ describe('LocalGameTransportService', () => {
   });
 
   it('errors for unsupported messages', (done) => {
-    service.emit('game:action:attack', { gameId: 1, attack: 'foo' }).subscribe({
+    service.emit('matchmaking:getQueueData', {}).subscribe({
       next: () => fail('expected unsupported-message error'),
       error: (error) => {
         expect(String(error.message)).toContain('does not yet handle');

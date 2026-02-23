@@ -2,19 +2,33 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import {
   AddPlayerAction,
+  AppendLogAction,
+  AttackAction,
   Base64,
+  CardTarget,
+  ChangeAvatarAction,
+  ConcedeAction,
   ClientInfo,
   CoreInfo,
   Format,
   GameInfo,
   GameSettings,
   GameState,
+  GameLog,
   PassTurnAction,
+  PlayCardAction,
   Rank,
+  ReorderBenchAction,
+  ReorderHandAction,
   ResolvePromptAction,
+  RetreatAction,
   State,
   StateSerializer,
   Store,
+  UseAbilityAction,
+  UseEnergyAbilityAction,
+  UseStadiumAction,
+  UseTrainerAbilityAction,
   UserInfo
 } from 'ptcg-server';
 
@@ -122,8 +136,60 @@ export class LocalGameTransportService implements GameTransport {
       return this.passTurn(data as { gameId: number }) as Observable<R>;
     }
 
+    if (message === 'game:action:ability') {
+      return this.ability(data as { gameId: number; ability: string; target: CardTarget }) as Observable<R>;
+    }
+
+    if (message === 'game:action:trainerAbility') {
+      return this.trainerAbility(data as { gameId: number; ability: string; target: CardTarget }) as Observable<R>;
+    }
+
+    if (message === 'game:action:energyAbility') {
+      return this.energyAbility(data as { gameId: number; ability: string; target: CardTarget }) as Observable<R>;
+    }
+
+    if (message === 'game:action:attack') {
+      return this.attack(data as { gameId: number; attack: string }) as Observable<R>;
+    }
+
+    if (message === 'game:action:stadium') {
+      return this.stadium(data as { gameId: number }) as Observable<R>;
+    }
+
+    if (message === 'game:action:play') {
+      return this.play(data as { gameId: number; deck: string[] }) as Observable<R>;
+    }
+
+    if (message === 'game:action:playCard') {
+      return this.playCard(data as { gameId: number; handIndex: number; target: CardTarget }) as Observable<R>;
+    }
+
+    if (message === 'game:action:reorderBench') {
+      return this.reorderBench(data as { gameId: number; from: number; to: number }) as Observable<R>;
+    }
+
+    if (message === 'game:action:reorderHand') {
+      return this.reorderHand(data as { gameId: number; order: number[] }) as Observable<R>;
+    }
+
+    if (message === 'game:action:retreat') {
+      return this.retreat(data as { gameId: number; to: number }) as Observable<R>;
+    }
+
     if (message === 'game:action:resolvePrompt') {
       return this.resolvePrompt(data as { gameId: number; id: number; result: unknown }) as Observable<R>;
+    }
+
+    if (message === 'game:action:appendLog') {
+      return this.appendLog(data as { gameId: number; message: string }) as Observable<R>;
+    }
+
+    if (message === 'game:action:changeAvatar') {
+      return this.changeAvatar(data as { gameId: number; avatarName: string }) as Observable<R>;
+    }
+
+    if (message === 'game:concede') {
+      return this.concede(data as { gameId: number }) as Observable<R>;
     }
 
     if (message === 'game:canUndo') {
@@ -242,17 +308,47 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   private passTurn(params: { gameId: number }): Observable<void> {
-    const runtime = this.getRuntime(params.gameId);
-    if (!runtime) {
-      return throwError(() => new Error(`Local game ${params.gameId} not found.`));
-    }
+    return this.dispatchForGame(params.gameId, new PassTurnAction(1));
+  }
 
-    try {
-      runtime.store.dispatch(new PassTurnAction(1));
-      return of(undefined);
-    } catch (error) {
-      return throwError(() => error instanceof Error ? error : new Error(String(error)));
-    }
+  private ability(params: { gameId: number; ability: string; target: CardTarget }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new UseAbilityAction(1, params.ability, params.target));
+  }
+
+  private trainerAbility(params: { gameId: number; ability: string; target: CardTarget }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new UseTrainerAbilityAction(1, params.ability, params.target));
+  }
+
+  private energyAbility(params: { gameId: number; ability: string; target: CardTarget }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new UseEnergyAbilityAction(1, params.ability, params.target));
+  }
+
+  private attack(params: { gameId: number; attack: string }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new AttackAction(1, params.attack));
+  }
+
+  private stadium(params: { gameId: number }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new UseStadiumAction(1));
+  }
+
+  private play(params: { gameId: number; deck: string[] }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new AddPlayerAction(1, 'Local Player', params.deck));
+  }
+
+  private playCard(params: { gameId: number; handIndex: number; target: CardTarget }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new PlayCardAction(1, params.handIndex, params.target));
+  }
+
+  private reorderBench(params: { gameId: number; from: number; to: number }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new ReorderBenchAction(1, params.from, params.to));
+  }
+
+  private reorderHand(params: { gameId: number; order: number[] }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new ReorderHandAction(1, params.order));
+  }
+
+  private retreat(params: { gameId: number; to: number }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new RetreatAction(1, params.to));
   }
 
   private resolvePrompt(params: { gameId: number; id: number; result: unknown }): Observable<void> {
@@ -276,6 +372,18 @@ export class LocalGameTransportService implements GameTransport {
     } catch (error) {
       return throwError(() => error instanceof Error ? error : new Error(String(error)));
     }
+  }
+
+  private appendLog(params: { gameId: number; message: string }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new AppendLogAction(1, GameLog.LOG_TEXT, { text: params.message || '' }));
+  }
+
+  private changeAvatar(params: { gameId: number; avatarName: string }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new ChangeAvatarAction(1, params.avatarName));
+  }
+
+  private concede(params: { gameId: number }): Observable<void> {
+    return this.dispatchForGame(params.gameId, new ConcedeAction(1));
   }
 
   private buildCoreInfo(): CoreInfo {
@@ -340,6 +448,20 @@ export class LocalGameTransportService implements GameTransport {
 
   private getRuntime(gameId: number): LocalRuntime | undefined {
     return this.runtimes.find(item => item.id === gameId);
+  }
+
+  private dispatchForGame(gameId: number, action: object): Observable<void> {
+    const runtime = this.getRuntime(gameId);
+    if (!runtime) {
+      return throwError(() => new Error(`Local game ${gameId} not found.`));
+    }
+
+    try {
+      runtime.store.dispatch(action as any);
+      return of(undefined);
+    } catch (error) {
+      return throwError(() => error instanceof Error ? error : new Error(String(error)));
+    }
   }
 
   private notify(event: string, data: unknown): void {
