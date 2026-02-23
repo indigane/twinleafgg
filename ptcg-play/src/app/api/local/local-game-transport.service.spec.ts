@@ -16,15 +16,54 @@ describe('LocalGameTransportService', () => {
   it('returns a local core info payload', (done) => {
     service.emit<void, any>('core:getInfo').subscribe((info) => {
       expect(info.clientId).toBe(1);
-      expect(info.clients).toEqual([]);
-      expect(info.users).toEqual([]);
+      expect(info.clients.length).toBe(1);
+      expect(info.users.length).toBe(1);
       expect(info.games).toEqual([]);
       done();
     });
   });
 
+  it('creates and joins a local game runtime', (done) => {
+    service.emit('core:createGame', {
+      deck: ['sv1-1', 'sv1-2']
+    }).subscribe((created: any) => {
+      expect(created.gameId).toBeGreaterThan(0);
+      expect(created.clientIds).toContain(1);
+
+      service.emit('game:join', created.gameId).subscribe((joined: any) => {
+        expect(joined.gameId).toBe(created.gameId);
+        expect(joined.clientIds).toContain(1);
+        done();
+      });
+    });
+  });
+
+  it('emits stateChange when a local action is dispatched', (done) => {
+    service.emit('core:createGame', {
+      deck: ['sv1-1', 'sv1-2']
+    }).subscribe((created: any) => {
+      let emitted = false;
+
+      service.on(`game[${created.gameId}]:stateChange`, (event: any) => {
+        emitted = true;
+        expect(event.stateData).toBeTruthy();
+      });
+
+      service.emit('game:action:passTurn', { gameId: created.gameId }).subscribe({
+        next: () => {
+          expect(emitted).toBeTrue();
+          done();
+        },
+        error: (error) => {
+          fail(error);
+          done();
+        }
+      });
+    });
+  });
+
   it('errors for unsupported messages', (done) => {
-    service.emit('game:join', 1).subscribe({
+    service.emit('game:action:attack', { gameId: 1, attack: 'foo' }).subscribe({
       next: () => fail('expected unsupported-message error'),
       error: (error) => {
         expect(String(error.message)).toContain('does not yet handle');

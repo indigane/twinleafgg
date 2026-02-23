@@ -22,7 +22,9 @@ This file tracks the current execution plan. It should contain as much or as lit
   - `GameTransport` abstraction added in `ptcg-play` with DI token and local transport scaffold.
   - `ApiModule`, `MainService`, and `GameService` now consume transport through abstraction.
   - `ptcg-server/src/browser.ts` added and included in dist build config.
-- Slice B (single local game loop in-browser): Pending
+- Slice B (single local game loop in-browser): In Progress
+  - `LocalGameTransportService` now hosts an in-browser runtime using `Store` with local handlers for `core:createGame`, `game:join`, `game:getStatus`, `game:action:passTurn`, and `game:action:resolvePrompt`.
+  - Runtime now emits `core:createGame`/`core:gameInfo` and `game[<id>]:stateChange` events through the transport callback channel.
 - Slice C (prompt resolution parity): Pending
 
 ## Current Baseline Findings
