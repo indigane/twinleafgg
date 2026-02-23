@@ -12,6 +12,7 @@ import {
   CoreInfo,
   Format,
   GameInfo,
+  GamePhase,
   GameSettings,
   GameState,
   GameLog,
@@ -126,6 +127,14 @@ export class LocalGameTransportService implements GameTransport {
 
     if (message === 'game:join') {
       return this.joinGame(data as number) as Observable<R>;
+    }
+
+    if (message === 'game:leave') {
+      return this.leaveGame(data as number) as Observable<R>;
+    }
+
+    if (message === 'game:rejoin') {
+      return this.rejoinGame(data as { gameId: number }) as Observable<R>;
     }
 
     if (message === 'game:getStatus') {
@@ -269,6 +278,11 @@ export class LocalGameTransportService implements GameTransport {
             playerStats: []
           });
           this.notify('core:gameInfo', this.buildGameInfo(runtime));
+
+          if (state.phase === GamePhase.FINISHED) {
+            this.notify('core:deleteGame', runtime.id);
+            this.removeRuntime(runtime.id);
+          }
         }
       }),
       clientIds: [1]
@@ -297,6 +311,22 @@ export class LocalGameTransportService implements GameTransport {
 
     this.notify(`game[${runtime.id}]:join`, 1);
     return of(this.buildGameState(runtime));
+  }
+
+  private leaveGame(gameId: number): Observable<void> {
+    const runtime = this.getRuntime(gameId);
+    if (!runtime) {
+      return throwError(() => new Error(`Local game ${gameId} not found.`));
+    }
+
+    this.notify(`game[${runtime.id}]:leave`, 1);
+    this.notify('core:deleteGame', runtime.id);
+    this.removeRuntime(runtime.id);
+    return of(undefined);
+  }
+
+  private rejoinGame(params: { gameId: number }): Observable<GameState> {
+    return this.joinGame(params.gameId);
   }
 
   private getGameStatus(gameId: number): Observable<GameState> {
@@ -448,6 +478,15 @@ export class LocalGameTransportService implements GameTransport {
 
   private getRuntime(gameId: number): LocalRuntime | undefined {
     return this.runtimes.find(item => item.id === gameId);
+  }
+
+  private removeRuntime(gameId: number): void {
+    const runtimeIndex = this.runtimes.findIndex(item => item.id === gameId);
+    if (runtimeIndex === -1) {
+      return;
+    }
+    this.runtimes[runtimeIndex].store.cleanup();
+    this.runtimes.splice(runtimeIndex, 1);
   }
 
   private dispatchForGame(gameId: number, action: object): Observable<void> {
