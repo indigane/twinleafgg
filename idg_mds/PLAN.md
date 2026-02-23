@@ -55,3 +55,4 @@ This file tracks the current execution plan. It should contain as much or as lit
 - Durable project memory: `AGENTS.md`
 - Working planning state: `idg_mds/PLAN.md`
 - Local setup notes: `idg_mds/DEV_SETUP.md`
+- Experiment and failure log: `idg_mds/WORKLOG.md`

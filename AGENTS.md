@@ -19,6 +19,7 @@ It should contain:
 
 ## Canonical Planning Location
 - Current working plan: `idg_mds/PLAN.md`.
+- Experiment notes / attempt log: `idg_mds/WORKLOG.md`.
 
 ## Current Project Description
 This repository is the Twinleaf.gg Trading Card Game Simulator.
@@ -46,3 +47,10 @@ Out of scope for this project:
 ## Git Commit Identity Convention
 - For commits set `user.name` per commit to the current model ID.
 - `user.email` is configured globally.
+
+## Git Workflow Expectations
+- Primary working branch for this fork is `indigane-patch-2`.
+- Commit frequently in small, coherent steps to preserve rollback points and reduce dead-end risk.
+- Use git history proactively during planning/execution (especially `origin/main...HEAD`) to understand post-fork divergence and prior decisions.
+- Prefer exploratory branches/commits over risky large rewrites when trying alternative migration strategies.
+- Record failed approaches, pivots, and key discoveries in `idg_mds/WORKLOG.md` so future sessions can avoid repeating dead ends.
