@@ -21,9 +21,27 @@ It should contain:
 - Current working plan: `idg_mds/PLAN.md`.
 
 ## Current Project Description
-TBD (to be defined in the next discussion).
+This repository is the Twinleaf.gg Trading Card Game Simulator.
+
+Core components:
+- `ptcg-server`: backend/business-logic service in the upstream architecture.
+- `ptcg-play`: web client.
+
+Project objective for this fork:
+- Convert the simulator so it can run entirely in-browser, including business logic execution.
+- Keep implementation choices rebase-friendly so ongoing upstream sync remains low-friction.
+
+Out of scope for this project:
+- Building the eventual single-player product experience that will consume this browser-first simulator.
 
 ## Current Agent Refinements
 - Keep instructions compact but explicit.
 - Optimize for continuity across sessions.
 - Treat `AGENTS.md` as stable guidance and `idg_mds/PLAN.md` as frequently changing execution state.
+- Prefer changes that minimize divergence from upstream structure and interfaces.
+- Use red/green TDD (write failing test, implement, return to green) as the default workflow.
+
+## Git Commit Identity Convention
+- For commits made by an agent, set `user.name` per commit via CLI flag to the current model ID.
+- Preferred commit pattern: `git -c user.name="<current-model-id>" commit -m "<message>"`.
+- `user.email` is configured globally.
