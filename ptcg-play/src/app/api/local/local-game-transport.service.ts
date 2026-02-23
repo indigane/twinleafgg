@@ -18,6 +18,7 @@ import {
   GameLog,
   PassTurnAction,
   PlayCardAction,
+  PlayerStats,
   Rank,
   ReorderBenchAction,
   ReorderHandAction,
@@ -273,10 +274,12 @@ export class LocalGameTransportService implements GameTransport {
       settings,
       store: new Store({
         onStateChange: (state: State) => {
+          const playerStats = this.buildPlayerStats(runtime);
           this.notify(`game[${runtime.id}]:stateChange`, {
             stateData: this.encodeState(state),
-            playerStats: []
+            playerStats
           });
+          this.notify(`game[${runtime.id}]:timerUpdate`, { playerStats });
           this.notify('core:gameInfo', this.buildGameInfo(runtime));
 
           if (state.phase === GamePhase.FINISHED) {
@@ -466,9 +469,18 @@ export class LocalGameTransportService implements GameTransport {
       clientIds: runtime.clientIds,
       recordingEnabled: runtime.settings.recordingEnabled,
       timeLimit: runtime.settings.timeLimit,
-      playerStats: [],
+      playerStats: this.buildPlayerStats(runtime),
       format: runtime.settings.format
     };
+  }
+
+  private buildPlayerStats(runtime: LocalRuntime): PlayerStats[] {
+    return runtime.store.state.players.map(player => ({
+      clientId: player.id,
+      isTimeRunning: false,
+      invalidMoves: 0,
+      timeLeft: runtime.settings.timeLimit
+    }));
   }
 
   private encodeState(state: State): string {
