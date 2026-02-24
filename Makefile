@@ -1,6 +1,6 @@
 NODE18_NPM := npx -y -p node@18 -p npm@10 npm
 
-.PHONY: server-install server-compile server-test server-test-upstream play-install play-build-local
+.PHONY: server-install server-compile server-test server-test-upstream play-install play-build-local play-smoke-local
 
 server-install:
 	$(NODE18_NPM) --prefix ptcg-server install
@@ -22,3 +22,6 @@ play-install:
 
 play-build-local:
 	$(NODE18_NPM) --prefix ptcg-play run build:local
+
+play-smoke-local:
+	timeout 220s bash -lc '$(NODE18_NPM) --prefix ptcg-play run start:local -- --host 127.0.0.1 --port 4200 > idg_mds/play-smoke.log 2>&1 & srv=$$!; sleep 35; npx -y playwright screenshot --timeout=60000 --wait-for-timeout=3000 "http://127.0.0.1:4200/?transport=local" idg_mds/play-smoke-local.png; code=$$?; kill $$srv 2>/dev/null || true; wait $$srv 2>/dev/null || true; exit $$code'

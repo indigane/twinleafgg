@@ -17,6 +17,7 @@ Quick local setup notes validated in this repo for running the current server/cl
   - `make server-test`
   - `make play-install`
   - `make play-build-local`
+  - `make play-smoke-local`
 
 ## One-Time Install
 1. Install server deps:
@@ -62,6 +63,7 @@ Expected startup signal:
 - Server compile: `make server-compile`
 - Server tests: `make server-test`
 - Client build (local config): `make play-build-local`
+- Browser smoke (local transport): `make play-smoke-local`
 
 ## Known Baseline Warnings
 - Sass division deprecation warnings in multiple `.scss` files.
