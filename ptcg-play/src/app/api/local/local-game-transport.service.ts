@@ -3,6 +3,7 @@ import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import {
   AddPlayerAction,
   AppendLogAction,
+  Arbiter,
   AttackAction,
   Base64,
   CardTarget,
@@ -51,11 +52,13 @@ import {
   LOCAL_PLAYER_ID,
   LOCAL_PLAYER_NAME
 } from './local-player-profile';
+import { ensureCardManagerInitialized } from './local-cards-bootstrap';
 
 interface LocalRuntime {
   id: number;
   settings: GameSettings;
   store: Store;
+  arbiter: Arbiter;
   clientIds: number[];
   history: any[];
   botAi: SimpleTacticsAi;
@@ -292,42 +295,58 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   private createGame(params: { deck: string[]; gameSettings?: GameSettings }): Observable<GameState> {
+    // Ensure CardManager is populated before any game operations
+    ensureCardManagerInitialized();
+
     const settings = Object.assign(new GameSettings(), params.gameSettings || {});
     settings.recordingEnabled = false;
 
+    const arbiter = new Arbiter();
+
+    // Create a partial runtime first so we can reference it in the onStateChange callback
     const runtime: LocalRuntime = {
       id: this.nextGameId++,
       settings,
-      store: new Store({
-        onStateChange: (state: State) => {
-          const playerStats = this.buildPlayerStats(runtime);
-          this.notify(`game[${runtime.id}]:stateChange`, {
-            stateData: this.encodeState(state),
-            playerStats
-          });
-          this.notify(`game[${runtime.id}]:timerUpdate`, { playerStats });
-          this.notify('core:gameInfo', this.buildGameInfo(runtime));
-
-          if (state.phase === GamePhase.FINISHED) {
-            this.notify('core:deleteGame', runtime.id);
-            this.removeRuntime(runtime.id);
-          }
-        }
-      }),
+      store: undefined as any, // Will be set below
+      arbiter,
       clientIds: [LOCAL_PLAYER_ID, LOCAL_OPPONENT_ID],
       history: [],
-      botAi: new SimpleTacticsAi(
-        { id: LOCAL_OPPONENT_ID } as any,
-        {
-          tactics: allSimpleTactics,
-          promptResolvers: allPromptResolvers,
-          scores: defaultStateScores,
-          arbiter: defaultArbiterOptions
-        },
-        params.deck
-      ),
+      botAi: undefined as any, // Will be set below
       botRunning: false
     };
+
+    runtime.store = new Store({
+      onStateChange: (state: State) => {
+        // Handle arbiter prompts (CoinFlipPrompt, ShuffleDeckPrompt) before notifying clients
+        if (this.handleArbiterPrompts(runtime, state)) {
+          return;
+        }
+
+        const playerStats = this.buildPlayerStats(runtime);
+        this.notify(`game[${runtime.id}]:stateChange`, {
+          stateData: this.encodeState(state),
+          playerStats
+        });
+        this.notify(`game[${runtime.id}]:timerUpdate`, { playerStats });
+        this.notify('core:gameInfo', this.buildGameInfo(runtime));
+
+        if (state.phase === GamePhase.FINISHED) {
+          this.notify('core:deleteGame', runtime.id);
+          this.removeRuntime(runtime.id);
+        }
+      }
+    });
+
+    runtime.botAi = new SimpleTacticsAi(
+      { id: LOCAL_OPPONENT_ID } as any,
+      {
+        tactics: allSimpleTactics,
+        promptResolvers: allPromptResolvers,
+        scores: defaultStateScores,
+        arbiter: defaultArbiterOptions
+      },
+      params.deck
+    );
 
     runtime.store.state.rules = settings.rules;
     runtime.store.state.gameSettings = settings;
@@ -601,6 +620,29 @@ export class LocalGameTransportService implements GameTransport {
       runtime.history.pop();
       return throwError(() => error instanceof Error ? error : new Error(String(error)));
     }
+  }
+
+  /**
+   * Handle arbiter prompts (CoinFlipPrompt, ShuffleDeckPrompt) automatically.
+   * These prompts don't require player input and should be resolved by the arbiter.
+   * Returns true if a prompt was resolved (caller should skip further processing).
+   */
+  private handleArbiterPrompts(runtime: LocalRuntime, state: State): boolean {
+    const unresolved = state.prompts.filter(item => item.result === undefined);
+
+    for (const prompt of unresolved) {
+      const action = runtime.arbiter.resolvePrompt(state, prompt);
+      if (action !== undefined) {
+        runtime.store.dispatch(action);
+        return true;
+      }
+    }
+
+    // After arbiter prompts are handled (or if there are none), run the bot
+    // This ensures the bot responds to prompts like ChooseCardsPrompt for active Pokemon
+    this.runBotUntilStable(runtime);
+
+    return false;
   }
 
   private runBotUntilStable(runtime: LocalRuntime): void {

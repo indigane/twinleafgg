@@ -1,6 +1,7 @@
 export * from './cards/card-manager';
 export * from './cards/deck-analyser';
 
+export * from './core/arbiter';
 export * from './core/game-settings';
 export * from './core/player-stats';
 export * from './core/replay.interface';
