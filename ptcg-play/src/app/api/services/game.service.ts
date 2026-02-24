@@ -3,7 +3,7 @@ import {
   ClientInfo, GameState, State, CardTarget, StateLog, Replay,
   Base64, StateSerializer, PlayerStats, GamePhase
 } from 'ptcg-server';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, finalize, map } from 'rxjs/operators';
 
@@ -52,6 +52,10 @@ export class GameService {
   }
 
   public getPlayerStats(gameId: number) {
+    if (this.socketService.mode === 'local') {
+      const localGame = this.sessionService.session.gameStates.find(g => g.gameId === gameId && !g.deleted);
+      return of({ playerStats: localGame?.playerStats || [] });
+    }
     return this.api.get<PlayerStatsResponse>('/v1/game/' + gameId + '/playerStats');
   }
 
