@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy, Inject } from '@angular/core';
-import { GameInfo, GameSettings } from 'ptcg-server';
+import { GameInfo } from 'ptcg-server';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { Observable, EMPTY, from } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -23,6 +23,7 @@ import { Format } from 'ptcg-server';
 import { ReconnectionDialogComponent } from '../shared/components/reconnection-dialog/reconnection-dialog.component';
 import { ToolbarService } from '../shared/services/toolbar.service';
 import { GAME_TRANSPORT, GameTransport } from '../api/game-transport';
+import { createLocalGameSettings } from '../api/local/local-game-settings';
 import { getLocalStarterDeck } from '../api/local/local-starter-deck';
 
 @UntilDestroy()
@@ -93,10 +94,7 @@ export class GamesComponent implements OnInit, OnDestroy {
   public createGame(invitedId?: number) {
     if (this.gameTransport.mode === 'local') {
       this.loading = true;
-      const settings = new GameSettings();
-      settings.recordingEnabled = false;
-
-      this.mainSevice.createGame(getLocalStarterDeck(), settings)
+      this.mainSevice.createGame(getLocalStarterDeck(), createLocalGameSettings())
         .pipe(
           untilDestroyed(this),
           finalize(() => { this.loading = false; })

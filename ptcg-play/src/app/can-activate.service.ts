@@ -6,9 +6,8 @@ import { SessionService } from './shared/session/session.service';
 import { TranslateService } from '@ngx-translate/core';
 import { AlertService } from './shared/alert/alert.service';
 import { LoginService } from './api/services/login.service';
-import { Rank } from 'ptcg-server';
 import { resolveTransportMode } from './api/transport-mode';
-import { environment } from '../environments/environment';
+import { createLocalSessionSeed } from './api/local/local-session-seed';
 
 export const canActivateGuard: CanActivateFn = (
   route: ActivatedRouteSnapshot,
@@ -25,40 +24,7 @@ export const canActivateGuard: CanActivateFn = (
   const isLoggedIn = !!loggedUser;
 
   if (!isLoggedIn && resolveTransportMode() === 'local') {
-    sessionService.set({
-      authToken: 'local-mode',
-      loggedUserId: 1,
-      clientId: 1,
-      config: {
-        apiVersion: environment.apiVersion,
-        defaultPageSize: 20,
-        scansUrl: '',
-        avatarsUrl: '',
-        sleevesUrl: '',
-        avatarFileSize: 10_000_000,
-        avatarMinSize: 256,
-        avatarMaxSize: 1024,
-        replayFileSize: 10_000_000,
-        refreshTokenInterval: environment.refreshTokenInterval,
-        board3dWhitelist: []
-      },
-      users: {
-        ...sessionService.session.users,
-        1: {
-          connected: true,
-          userId: 1,
-          name: 'Local Player',
-          email: 'local-player@twinleaf.gg',
-          registered: 1,
-          lastSeen: Math.floor(Date.now() / 1000),
-          ranking: 1000,
-          rank: Rank.POKE,
-          lastRankingChange: 0,
-          avatarFile: '',
-          roleId: 4
-        }
-      }
-    });
+    sessionService.set(createLocalSessionSeed(sessionService.session.users));
     return true;
   }
 
