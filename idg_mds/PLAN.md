@@ -29,6 +29,7 @@ This file tracks the current execution plan. It should contain as much or as lit
   - Added runtime lifecycle parity (`game:leave`, `game:rejoin`, FINISHED -> `core:deleteGame`) and local `playerStats`/`timerUpdate` payloads.
   - Added initial local undo/rejoin support (`game:canUndo`, `game:action:undo`, `rejoinSuccess$`) using serializer-backed state history.
   - Added initial in-browser bot driving loop via `SimpleTacticsAi` so local runtime can auto-dispatch opponent actions without Node/socket backend.
+  - Added local-mode game creation fallback in `GamesComponent` to bypass deck API dependencies and use a built-in starter deck when transport mode is local.
 - Slice C (prompt resolution parity): Pending
 
 ## Current Baseline Findings

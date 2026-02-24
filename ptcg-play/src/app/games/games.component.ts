@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { GameInfo } from 'ptcg-server';
+import { Component, OnInit, ViewChild, OnDestroy, Inject } from '@angular/core';
+import { GameInfo, GameSettings } from 'ptcg-server';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { Observable, EMPTY, from } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -22,6 +22,7 @@ import { FriendsService } from '../api/services/friends.service';
 import { Format } from 'ptcg-server';
 import { ReconnectionDialogComponent } from '../shared/components/reconnection-dialog/reconnection-dialog.component';
 import { ToolbarService } from '../shared/services/toolbar.service';
+import { GAME_TRANSPORT, GameTransport } from '../api/game-transport';
 
 @UntilDestroy()
 @Component({
@@ -53,7 +54,8 @@ export class GamesComponent implements OnInit, OnDestroy {
     private profileService: ProfileService,
     private gameService: GameService,
     private friendsService: FriendsService,
-    private toolbarService: ToolbarService
+    private toolbarService: ToolbarService,
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.games$ = this.sessionService.get(session => session.games);
   }
@@ -86,6 +88,25 @@ export class GamesComponent implements OnInit, OnDestroy {
   }
 
   public createGame(invitedId?: number) {
+    if (this.gameTransport.mode === 'local') {
+      this.loading = true;
+      const settings = new GameSettings();
+      settings.recordingEnabled = false;
+
+      this.mainSevice.createGame(this.getLocalStarterDeck(), settings)
+        .pipe(
+          untilDestroyed(this),
+          finalize(() => { this.loading = false; })
+        )
+        .subscribe({
+          next: () => { },
+          error: () => {
+            this.alertService.toast(this.translate.instant('ERROR_UNKNOWN'));
+          }
+        });
+      return;
+    }
+
     this.loading = true;
     this.deckService.getList()
       .pipe(
@@ -133,6 +154,16 @@ export class GamesComponent implements OnInit, OnDestroy {
           this.alertService.toast(this.translate.instant('ERROR_UNKNOWN'));
         }
       });
+  }
+
+  private getLocalStarterDeck(): string[] {
+    return [
+      'Magnemite SVI',
+      'Magnemite SVI',
+      'Magnemite SVI',
+      'Magnemite SVI',
+      ...Array(56).fill('Lightning Energy SVE')
+    ];
   }
 
 
