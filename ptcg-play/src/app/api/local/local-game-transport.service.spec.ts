@@ -62,6 +62,32 @@ describe('LocalGameTransportService', () => {
     });
   });
 
+  it('supports canUndo/undo after local action', (done) => {
+    service.emit('core:createGame', {
+      deck: ['sv1-1', 'sv1-2']
+    }).subscribe((created: any) => {
+      service.emit('game:action:passTurn', { gameId: created.gameId }).subscribe({
+        next: () => {
+          service.emit('game:canUndo', { gameId: created.gameId }).subscribe((status: any) => {
+            expect(status.canUndo).toBeTrue();
+
+            service.emit('game:action:undo', { gameId: created.gameId }).subscribe({
+              next: () => done(),
+              error: (error) => {
+                fail(error);
+                done();
+              }
+            });
+          });
+        },
+        error: (error) => {
+          fail(error);
+          done();
+        }
+      });
+    });
+  });
+
   it('errors for unsupported messages', (done) => {
     service.emit('matchmaking:getQueueData', {}).subscribe({
       next: () => fail('expected unsupported-message error'),

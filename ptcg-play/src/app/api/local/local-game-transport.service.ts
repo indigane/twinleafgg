@@ -47,6 +47,7 @@ interface LocalRuntime {
   settings: GameSettings;
   store: Store;
   clientIds: number[];
+  history: any[];
 }
 
 @Injectable()
@@ -203,11 +204,11 @@ export class LocalGameTransportService implements GameTransport {
     }
 
     if (message === 'game:canUndo') {
-      return of({ canUndo: false } as unknown as R);
+      return this.canUndo(data as { gameId: number }) as Observable<R>;
     }
 
     if (message === 'game:action:undo') {
-      return throwError(() => new Error('Local undo is not available yet.'));
+      return this.undo(data as { gameId: number }) as Observable<R>;
     }
 
     return throwError(() => new Error(`Local transport does not yet handle '${message}'.`));
@@ -288,7 +289,8 @@ export class LocalGameTransportService implements GameTransport {
           }
         }
       }),
-      clientIds: [1]
+      clientIds: [1],
+      history: []
     };
 
     runtime.store.state.rules = settings.rules;
@@ -419,6 +421,40 @@ export class LocalGameTransportService implements GameTransport {
     return this.dispatchForGame(params.gameId, new ConcedeAction(1));
   }
 
+  private canUndo(params: { gameId: number }): Observable<{ canUndo: boolean }> {
+    const runtime = this.getRuntime(params.gameId);
+    if (!runtime) {
+      return of({ canUndo: false });
+    }
+
+    const activePlayer = runtime.store.state.players[runtime.store.state.activePlayer];
+    const isLocalPlayersTurn = activePlayer !== undefined && activePlayer.id === 1;
+    return of({ canUndo: isLocalPlayersTurn && runtime.history.length > 0 });
+  }
+
+  private undo(params: { gameId: number }): Observable<void> {
+    const runtime = this.getRuntime(params.gameId);
+    if (!runtime) {
+      return throwError(() => new Error(`Local game ${params.gameId} not found.`));
+    }
+
+    const previous = runtime.history.pop();
+    if (previous === undefined) {
+      return throwError(() => new Error('Local undo is not available yet.'));
+    }
+
+    runtime.store.state = this.serializer.deserialize(previous as any);
+
+    const playerStats = this.buildPlayerStats(runtime);
+    this.notify(`game[${runtime.id}]:stateChange`, {
+      stateData: this.encodeState(runtime.store.state),
+      playerStats
+    });
+    this.notify(`game[${runtime.id}]:timerUpdate`, { playerStats });
+    this.notify('core:gameInfo', this.buildGameInfo(runtime));
+    return of(undefined);
+  }
+
   private buildCoreInfo(): CoreInfo {
     const clients: ClientInfo[] = [{ clientId: 1, userId: 1 }];
     const users: UserInfo[] = [{
@@ -508,9 +544,11 @@ export class LocalGameTransportService implements GameTransport {
     }
 
     try {
+      runtime.history.push(this.serializer.serialize(runtime.store.state));
       runtime.store.dispatch(action as any);
       return of(undefined);
     } catch (error) {
+      runtime.history.pop();
       return throwError(() => error instanceof Error ? error : new Error(String(error)));
     }
   }
