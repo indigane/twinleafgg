@@ -1,5 +1,5 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { Player, GamePhase, Card, Format, GameWinner, ReplayPlayer, PlayerStats } from 'ptcg-server';
 import { Observable, from, EMPTY } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -17,6 +17,7 @@ import { GameOverPrompt } from './prompt/prompt-game-over/game-over.prompt';
 import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
 import { SettingsService } from './table-sidebar/settings-dialog/settings.service';
 import { Board3dAccessService } from '../shared/services/board3d-access.service';
+import { GAME_TRANSPORT, GameTransport } from '../api/game-transport';
 
 @UntilDestroy()
 @Component({
@@ -81,7 +82,8 @@ export class TableComponent implements OnInit, OnDestroy {
     private boardInteractionService: BoardInteractionService,
     private snackBar: MatSnackBar,
     private settingsService: SettingsService,
-    private board3dAccessService: Board3dAccessService
+    private board3dAccessService: Board3dAccessService,
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.gameStates$ = this.sessionService.get(session => session.gameStates);
     this.clientId$ = this.sessionService.get(session => session.clientId);
@@ -191,6 +193,11 @@ export class TableComponent implements OnInit, OnDestroy {
   }
 
   public play() {
+    if (this.gameTransport.mode === 'local') {
+      this.gameService.play(this.gameState.gameId, this.getLocalStarterDeck());
+      return;
+    }
+
     this.loading = true;
     this.deckService.getListByFormat(this.gameState.format)
       .pipe(
@@ -230,6 +237,16 @@ export class TableComponent implements OnInit, OnDestroy {
         },
         error: (error: ApiError) => { }
       });
+  }
+
+  private getLocalStarterDeck(): string[] {
+    return [
+      'Magnemite SVI',
+      'Magnemite SVI',
+      'Magnemite SVI',
+      'Magnemite SVI',
+      ...Array(56).fill('Lightning Energy SVE')
+    ];
   }
 
   private updatePlayers(gameState: LocalGameState, clientId: number) {
