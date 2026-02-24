@@ -118,6 +118,43 @@ describe('LocalGameTransportService', () => {
     });
   });
 
+  it('removes local runtime on leave', (done) => {
+    service.emit('core:createGame', {
+      deck: ['sv1-1', 'sv1-2']
+    }).subscribe((created: any) => {
+      service.emit('game:leave', created.gameId).subscribe({
+        next: () => {
+          service.emit('game:getStatus', created.gameId).subscribe({
+            next: () => {
+              fail('expected missing-game error after leave');
+              done();
+            },
+            error: (error) => {
+              expect(String(error.message)).toContain('not found');
+              done();
+            }
+          });
+        },
+        error: (error) => {
+          fail(error);
+          done();
+        }
+      });
+    });
+  });
+
+  it('does not emit rejoinSuccess for unknown game id', () => {
+    let emitted = false;
+    service.rejoinSuccess$.subscribe(() => {
+      emitted = true;
+    });
+
+    service.setGameId(9999);
+    service.tryRejoinAfterConnect();
+
+    expect(emitted).toBeFalse();
+  });
+
   it('errors for unsupported messages', (done) => {
     service.emit('matchmaking:getQueueData', {}).subscribe({
       next: () => fail('expected unsupported-message error'),
