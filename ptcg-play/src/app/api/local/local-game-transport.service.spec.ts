@@ -164,4 +164,53 @@ describe('LocalGameTransportService', () => {
       }
     });
   });
+
+  it('implements the current gameplay message contract surface', (done) => {
+    service.emit('core:createGame', {
+      deck: ['sv1-1', 'sv1-2']
+    }).subscribe((created: any) => {
+      const gameId = created.gameId;
+      const checks: Array<{ message: string; payload: any }> = [
+        { message: 'game:getStatus', payload: gameId },
+        { message: 'game:join', payload: gameId },
+        { message: 'game:action:ability', payload: { gameId, ability: 'dummy', target: {} } },
+        { message: 'game:action:trainerAbility', payload: { gameId, ability: 'dummy', target: {} } },
+        { message: 'game:action:energyAbility', payload: { gameId, ability: 'dummy', target: {} } },
+        { message: 'game:action:attack', payload: { gameId, attack: 'dummy' } },
+        { message: 'game:action:stadium', payload: { gameId } },
+        { message: 'game:action:play', payload: { gameId, deck: ['sv1-1', 'sv1-2'] } },
+        { message: 'game:action:playCard', payload: { gameId, handIndex: 0, target: {} } },
+        { message: 'game:action:resolvePrompt', payload: { gameId, id: -1, result: null } },
+        { message: 'game:action:retreat', payload: { gameId, to: 0 } },
+        { message: 'game:action:reorderBench', payload: { gameId, from: 0, to: 0 } },
+        { message: 'game:action:reorderHand', payload: { gameId, order: [] } },
+        { message: 'game:action:passTurn', payload: { gameId } },
+        { message: 'game:action:appendLog', payload: { gameId, message: 'local' } },
+        { message: 'game:action:changeAvatar', payload: { gameId, avatarName: 'avatar' } },
+        { message: 'game:concede', payload: { gameId } },
+        { message: 'game:canUndo', payload: { gameId } },
+        { message: 'game:action:undo', payload: { gameId } },
+        { message: 'game:rejoin', payload: { gameId } },
+        { message: 'game:leave', payload: gameId }
+      ];
+
+      const runCheck = (index: number) => {
+        if (index >= checks.length) {
+          done();
+          return;
+        }
+
+        const current = checks[index];
+        service.emit(current.message, current.payload).subscribe({
+          next: () => runCheck(index + 1),
+          error: (error) => {
+            expect(String(error.message)).not.toContain('does not yet handle');
+            runCheck(index + 1);
+          }
+        });
+      };
+
+      runCheck(0);
+    });
+  });
 });

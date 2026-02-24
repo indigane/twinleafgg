@@ -1,8 +1,9 @@
 import { Rank } from 'ptcg-server';
 
 import { environment } from '../../../environments/environment';
+import { Session, UserInfoMap } from '../../shared/session/session.interface';
 
-export function createLocalSessionSeed(users: Record<number, any>) {
+export function createLocalSessionSeed(users: UserInfoMap): Partial<Session> {
   return {
     authToken: 'local-mode',
     loggedUserId: 1,

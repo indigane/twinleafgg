@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { GameState } from 'ptcg-server';
 
 import { MainService } from '../services/main.service';
 import { GameService } from '../services/game.service';
@@ -17,8 +18,8 @@ export class LocalMatchFlowService {
   ) {
   }
 
-  public createLocalGame(): Observable<any> {
-    return this.mainService.createGame(getLocalStarterDeck(), createLocalGameSettings());
+  public createLocalGame(): Observable<GameState> {
+    return this.mainService.createGame(getLocalStarterDeck(), createLocalGameSettings()) as Observable<GameState>;
   }
 
   public playLocalGame(gameId: number): void {
