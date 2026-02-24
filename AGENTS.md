@@ -30,11 +30,21 @@ Core components:
 
 Project objective for this fork:
 - Convert the simulator so it can run entirely in-browser, including business logic execution.
+- Package as an **embeddable iframe** for integration with outer single-player experiences.
+- Expose a **postMessage API** for match lifecycle (start, end, result) and card catalog queries.
 - Keep implementation choices rebase-friendly so ongoing upstream sync remains low-friction.
 - Only migrate functionality required for simulation runtime; backend features not needed by in-browser simulation are out of scope.
 
+Target integration model:
+- Outer project (e.g., RPG game with deck-building) calls simulator via postMessage.
+- Simulator runs match in iframe, reports win/loss on completion.
+- Card catalog and deck validation info exposed for outer project UI.
+- Framework-agnostic (vanilla JS integration).
+
 Out of scope for this project:
 - Building the eventual single-player experience that will consume this browser-first simulator.
+- Deck-building UI (lives in outer project).
+- Persistent storage/accounts (handled by outer project if needed).
 
 ## Current Agent Refinements
 - Keep instructions compact but explicit.
