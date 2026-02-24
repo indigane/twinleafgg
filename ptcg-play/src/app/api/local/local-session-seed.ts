@@ -1,13 +1,12 @@
-import { Rank } from 'ptcg-server';
-
 import { environment } from '../../../environments/environment';
 import { Session, UserInfoMap } from '../../shared/session/session.interface';
+import { createLocalPlayerUserInfo, LOCAL_PLAYER_ID } from './local-player-profile';
 
 export function createLocalSessionSeed(users: UserInfoMap): Partial<Session> {
   return {
     authToken: 'local-mode',
-    loggedUserId: 1,
-    clientId: 1,
+    loggedUserId: LOCAL_PLAYER_ID,
+    clientId: LOCAL_PLAYER_ID,
     config: {
       apiVersion: environment.apiVersion,
       defaultPageSize: 20,
@@ -23,19 +22,7 @@ export function createLocalSessionSeed(users: UserInfoMap): Partial<Session> {
     },
     users: {
       ...users,
-      1: {
-        connected: true,
-        userId: 1,
-        name: 'Local Player',
-        email: 'local-player@twinleaf.gg',
-        registered: 1,
-        lastSeen: Math.floor(Date.now() / 1000),
-        ranking: 1000,
-        rank: Rank.POKE,
-        lastRankingChange: 0,
-        avatarFile: '',
-        roleId: 4
-      }
+      [LOCAL_PLAYER_ID]: createLocalPlayerUserInfo()
     }
   };
 }

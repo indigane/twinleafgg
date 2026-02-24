@@ -19,7 +19,6 @@ import {
   PassTurnAction,
   PlayCardAction,
   PlayerStats,
-  Rank,
   ReorderBenchAction,
   ReorderHandAction,
   ResolvePromptAction,
@@ -46,6 +45,12 @@ import {
   ReconnectionEvent,
   TransportMode
 } from '../game-transport';
+import {
+  createLocalPlayerUserInfo,
+  LOCAL_OPPONENT_ID,
+  LOCAL_PLAYER_ID,
+  LOCAL_PLAYER_NAME
+} from './local-player-profile';
 
 interface LocalRuntime {
   id: number;
@@ -309,10 +314,10 @@ export class LocalGameTransportService implements GameTransport {
           }
         }
       }),
-      clientIds: [1, 2],
+      clientIds: [LOCAL_PLAYER_ID, LOCAL_OPPONENT_ID],
       history: [],
       botAi: new SimpleTacticsAi(
-        { id: 2 } as any,
+        { id: LOCAL_OPPONENT_ID } as any,
         {
           tactics: allSimpleTactics,
           promptResolvers: allPromptResolvers,
@@ -327,8 +332,8 @@ export class LocalGameTransportService implements GameTransport {
     runtime.store.state.rules = settings.rules;
     runtime.store.state.gameSettings = settings;
 
-    runtime.store.dispatch(new AddPlayerAction(1, 'Local Player', params.deck));
-    runtime.store.dispatch(new AddPlayerAction(2, 'Local Opponent', params.deck));
+    runtime.store.dispatch(new AddPlayerAction(LOCAL_PLAYER_ID, LOCAL_PLAYER_NAME, params.deck));
+    runtime.store.dispatch(new AddPlayerAction(LOCAL_OPPONENT_ID, 'Local Opponent', params.deck));
 
     this.runtimes.push(runtime);
 
@@ -349,7 +354,7 @@ export class LocalGameTransportService implements GameTransport {
     }
 
     this.lastKnownGameId = runtime.id;
-    this.notify(`game[${runtime.id}]:join`, 1);
+    this.notify(`game[${runtime.id}]:join`, LOCAL_PLAYER_ID);
     return of(this.buildGameState(runtime));
   }
 
@@ -359,7 +364,7 @@ export class LocalGameTransportService implements GameTransport {
       return throwError(() => new Error(`Local game ${gameId} not found.`));
     }
 
-    this.notify(`game[${runtime.id}]:leave`, 1);
+    this.notify(`game[${runtime.id}]:leave`, LOCAL_PLAYER_ID);
     this.notify('core:deleteGame', runtime.id);
     this.removeRuntime(runtime.id);
     if (this.lastKnownGameId === runtime.id) {
@@ -381,27 +386,27 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   private passTurn(params: { gameId: number }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new PassTurnAction(1));
+    return this.dispatchForGame(params.gameId, new PassTurnAction(LOCAL_PLAYER_ID));
   }
 
   private ability(params: { gameId: number; ability: string; target: CardTarget }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new UseAbilityAction(1, params.ability, params.target));
+    return this.dispatchForGame(params.gameId, new UseAbilityAction(LOCAL_PLAYER_ID, params.ability, params.target));
   }
 
   private trainerAbility(params: { gameId: number; ability: string; target: CardTarget }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new UseTrainerAbilityAction(1, params.ability, params.target));
+    return this.dispatchForGame(params.gameId, new UseTrainerAbilityAction(LOCAL_PLAYER_ID, params.ability, params.target));
   }
 
   private energyAbility(params: { gameId: number; ability: string; target: CardTarget }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new UseEnergyAbilityAction(1, params.ability, params.target));
+    return this.dispatchForGame(params.gameId, new UseEnergyAbilityAction(LOCAL_PLAYER_ID, params.ability, params.target));
   }
 
   private attack(params: { gameId: number; attack: string }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new AttackAction(1, params.attack));
+    return this.dispatchForGame(params.gameId, new AttackAction(LOCAL_PLAYER_ID, params.attack));
   }
 
   private stadium(params: { gameId: number }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new UseStadiumAction(1));
+    return this.dispatchForGame(params.gameId, new UseStadiumAction(LOCAL_PLAYER_ID));
   }
 
   private play(params: { gameId: number; deck: string[] }): Observable<void> {
@@ -414,23 +419,23 @@ export class LocalGameTransportService implements GameTransport {
       return of(undefined);
     }
 
-    return this.dispatchForGame(params.gameId, new AddPlayerAction(1, 'Local Player', params.deck));
+    return this.dispatchForGame(params.gameId, new AddPlayerAction(LOCAL_PLAYER_ID, LOCAL_PLAYER_NAME, params.deck));
   }
 
   private playCard(params: { gameId: number; handIndex: number; target: CardTarget }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new PlayCardAction(1, params.handIndex, params.target));
+    return this.dispatchForGame(params.gameId, new PlayCardAction(LOCAL_PLAYER_ID, params.handIndex, params.target));
   }
 
   private reorderBench(params: { gameId: number; from: number; to: number }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new ReorderBenchAction(1, params.from, params.to));
+    return this.dispatchForGame(params.gameId, new ReorderBenchAction(LOCAL_PLAYER_ID, params.from, params.to));
   }
 
   private reorderHand(params: { gameId: number; order: number[] }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new ReorderHandAction(1, params.order));
+    return this.dispatchForGame(params.gameId, new ReorderHandAction(LOCAL_PLAYER_ID, params.order));
   }
 
   private retreat(params: { gameId: number; to: number }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new RetreatAction(1, params.to));
+    return this.dispatchForGame(params.gameId, new RetreatAction(LOCAL_PLAYER_ID, params.to));
   }
 
   private resolvePrompt(params: { gameId: number; id: number; result: unknown }): Observable<void> {
@@ -443,7 +448,7 @@ export class LocalGameTransportService implements GameTransport {
     if (!prompt) {
       return throwError(() => new Error(`Local prompt ${params.id} not found.`));
     }
-    if ((prompt as any).playerId !== 1) {
+    if ((prompt as any).playerId !== LOCAL_PLAYER_ID) {
       return throwError(() => new Error('Local prompt is not owned by active local player.'));
     }
 
@@ -460,15 +465,15 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   private appendLog(params: { gameId: number; message: string }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new AppendLogAction(1, GameLog.LOG_TEXT, { text: params.message || '' }));
+    return this.dispatchForGame(params.gameId, new AppendLogAction(LOCAL_PLAYER_ID, GameLog.LOG_TEXT, { text: params.message || '' }));
   }
 
   private changeAvatar(params: { gameId: number; avatarName: string }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new ChangeAvatarAction(1, params.avatarName));
+    return this.dispatchForGame(params.gameId, new ChangeAvatarAction(LOCAL_PLAYER_ID, params.avatarName));
   }
 
   private concede(params: { gameId: number }): Observable<void> {
-    return this.dispatchForGame(params.gameId, new ConcedeAction(1));
+    return this.dispatchForGame(params.gameId, new ConcedeAction(LOCAL_PLAYER_ID));
   }
 
   private canUndo(params: { gameId: number }): Observable<{ canUndo: boolean }> {
@@ -478,7 +483,7 @@ export class LocalGameTransportService implements GameTransport {
     }
 
     const activePlayer = runtime.store.state.players[runtime.store.state.activePlayer];
-    const isLocalPlayersTurn = activePlayer !== undefined && activePlayer.id === 1;
+    const isLocalPlayersTurn = activePlayer !== undefined && activePlayer.id === LOCAL_PLAYER_ID;
     return of({ canUndo: isLocalPlayersTurn && runtime.history.length > 0 });
   }
 
@@ -506,23 +511,11 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   private buildCoreInfo(): CoreInfo {
-    const clients: ClientInfo[] = [{ clientId: 1, userId: 1 }];
-    const users: UserInfo[] = [{
-      connected: true,
-      userId: 1,
-      name: 'Local Player',
-      email: 'local-player@twinleaf.gg',
-      registered: 1,
-      lastSeen: Math.floor(Date.now() / 1000),
-      ranking: 1000,
-      rank: Rank.POKE,
-      lastRankingChange: 0,
-      avatarFile: '',
-      roleId: 4
-    }];
+    const clients: ClientInfo[] = [{ clientId: LOCAL_PLAYER_ID, userId: LOCAL_PLAYER_ID }];
+    const users: UserInfo[] = [createLocalPlayerUserInfo()];
 
     return {
-      clientId: 1,
+      clientId: LOCAL_PLAYER_ID,
       clients,
       users,
       games: this.runtimes.map(runtime => this.buildGameInfo(runtime))
@@ -544,7 +537,7 @@ export class LocalGameTransportService implements GameTransport {
       turn: state.turn,
       activePlayer: state.activePlayer,
       players,
-      playerUserIds: [1, 2]
+      playerUserIds: [LOCAL_PLAYER_ID, LOCAL_OPPONENT_ID]
     };
   }
 
