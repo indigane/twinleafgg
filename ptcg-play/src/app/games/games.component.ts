@@ -23,6 +23,7 @@ import { Format } from 'ptcg-server';
 import { ReconnectionDialogComponent } from '../shared/components/reconnection-dialog/reconnection-dialog.component';
 import { ToolbarService } from '../shared/services/toolbar.service';
 import { GAME_TRANSPORT, GameTransport } from '../api/game-transport';
+import { getLocalStarterDeck } from '../api/local/local-starter-deck';
 
 @UntilDestroy()
 @Component({
@@ -95,7 +96,7 @@ export class GamesComponent implements OnInit, OnDestroy {
       const settings = new GameSettings();
       settings.recordingEnabled = false;
 
-      this.mainSevice.createGame(this.getLocalStarterDeck(), settings)
+      this.mainSevice.createGame(getLocalStarterDeck(), settings)
         .pipe(
           untilDestroyed(this),
           finalize(() => { this.loading = false; })
@@ -162,19 +163,6 @@ export class GamesComponent implements OnInit, OnDestroy {
         }
       });
   }
-
-  private getLocalStarterDeck(): string[] {
-    return [
-      'Magnemite SVI',
-      'Magnemite SVI',
-      'Magnemite SVI',
-      'Magnemite SVI',
-      ...Array(56).fill('Lightning Energy SVE')
-    ];
-  }
-
-
-
 
   // Handle format selection from matchmaking lobby
   onFormatSelected(format: Format): void {

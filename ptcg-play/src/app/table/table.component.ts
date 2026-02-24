@@ -18,6 +18,7 @@ import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack
 import { SettingsService } from './table-sidebar/settings-dialog/settings.service';
 import { Board3dAccessService } from '../shared/services/board3d-access.service';
 import { GAME_TRANSPORT, GameTransport } from '../api/game-transport';
+import { getLocalStarterDeck } from '../api/local/local-starter-deck';
 
 @UntilDestroy()
 @Component({
@@ -194,7 +195,7 @@ export class TableComponent implements OnInit, OnDestroy {
 
   public play() {
     if (this.gameTransport.mode === 'local') {
-      this.gameService.play(this.gameState.gameId, this.getLocalStarterDeck());
+      this.gameService.play(this.gameState.gameId, getLocalStarterDeck());
       return;
     }
 
@@ -237,16 +238,6 @@ export class TableComponent implements OnInit, OnDestroy {
         },
         error: (error: ApiError) => { }
       });
-  }
-
-  private getLocalStarterDeck(): string[] {
-    return [
-      'Magnemite SVI',
-      'Magnemite SVI',
-      'Magnemite SVI',
-      'Magnemite SVI',
-      ...Array(56).fill('Lightning Energy SVE')
-    ];
   }
 
   private updatePlayers(gameState: LocalGameState, clientId: number) {
