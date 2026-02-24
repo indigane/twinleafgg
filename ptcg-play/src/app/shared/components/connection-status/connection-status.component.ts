@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { SocketService } from '../../../api/socket.service';
+import { GAME_TRANSPORT, GameTransport } from '../../../api/game-transport';
 
 @Component({
   selector: 'ptcg-connection-status',
@@ -20,18 +20,18 @@ export class ConnectionStatusComponent implements OnInit, OnDestroy {
     nextRetryIn: 0
   };
 
-  constructor(private socketService: SocketService) { }
+  constructor(@Inject(GAME_TRANSPORT) private gameTransport: GameTransport) { }
 
   ngOnInit(): void {
     // Subscribe to connection status
-    this.socketService.connection
+    this.gameTransport.connection
       .pipe(takeUntil(this.destroy$))
       .subscribe(connected => {
         this.isConnected = connected;
       });
 
     // Subscribe to reconnection status
-    this.socketService.reconnectionStatus$
+    this.gameTransport.reconnectionStatus$
       .pipe(takeUntil(this.destroy$))
       .subscribe(status => {
         this.reconnectionStatus = status;
