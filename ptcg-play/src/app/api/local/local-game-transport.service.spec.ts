@@ -89,6 +89,20 @@ describe('LocalGameTransportService', () => {
     });
   });
 
+  it('treats game:action:play as no-op once game started', (done) => {
+    service.emit('core:createGame', {
+      deck: ['sv1-1', 'sv1-2']
+    }).subscribe((created: any) => {
+      service.emit('game:action:play', { gameId: created.gameId, deck: ['sv1-1', 'sv1-2'] }).subscribe({
+        next: () => done(),
+        error: (error) => {
+          fail(error);
+          done();
+        }
+      });
+    });
+  });
+
   it('emits rejoinSuccess when rejoining a known local game', (done) => {
     service.emit('core:createGame', {
       deck: ['sv1-1', 'sv1-2']

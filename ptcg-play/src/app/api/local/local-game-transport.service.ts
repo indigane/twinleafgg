@@ -401,6 +401,15 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   private play(params: { gameId: number; deck: string[] }): Observable<void> {
+    const runtime = this.getRuntime(params.gameId);
+    if (!runtime) {
+      return throwError(() => new Error(`Local game ${params.gameId} not found.`));
+    }
+
+    if (runtime.store.state.phase !== GamePhase.WAITING_FOR_PLAYERS) {
+      return of(undefined);
+    }
+
     return this.dispatchForGame(params.gameId, new AddPlayerAction(1, 'Local Player', params.deck));
   }
 
@@ -548,11 +557,12 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   private buildPlayerStats(runtime: LocalRuntime): PlayerStats[] {
+    const timeLimit = runtime.settings.timeLimit ?? 0;
     return runtime.store.state.players.map(player => ({
       clientId: player.id,
       isTimeRunning: false,
       invalidMoves: 0,
-      timeLeft: runtime.settings.timeLimit
+      timeLeft: timeLimit
     }));
   }
 
