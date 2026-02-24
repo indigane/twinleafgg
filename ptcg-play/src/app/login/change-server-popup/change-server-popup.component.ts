@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -8,8 +8,8 @@ import { ApiError } from 'src/app/api/api.error';
 import { AlertService } from 'src/app/shared/alert/alert.service';
 import { ApiService } from '../../api/api.service';
 import { LoginRememberService } from '../login-remember.service';
-import { SocketService } from '../../api/socket.service';
 import { environment } from '../../../environments/environment';
+import { GAME_TRANSPORT, GameTransport } from '../../api/game-transport';
 
 @UntilDestroy()
 @Component({
@@ -28,8 +28,8 @@ export class ChangeServerPopupComponent {
     private apiService: ApiService,
     private dialogRef: MatDialogRef<ChangeServerPopupComponent>,
     private loginRememberService: LoginRememberService,
-    private socketService: SocketService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.value = this.apiService.getApiUrl();
   }
@@ -58,7 +58,7 @@ export class ChangeServerPopupComponent {
 
         this.alertService.toast(this.translate.instant('LOGIN_CHANGE_SERVER_SUCCESS'));
         this.apiService.setApiUrl(newApiUrl);
-        this.socketService.setServerUrl(newApiUrl);
+        this.gameTransport.setServerUrl(newApiUrl);
         this.dialogRef.close();
       },
       error: (error: ApiError) => {

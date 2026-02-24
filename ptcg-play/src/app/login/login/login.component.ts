@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, timer } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -17,7 +17,6 @@ import {
 import { ApiService } from '../../api/api.service';
 import { LoginRememberService } from '../login-remember.service';
 import { LoginService } from 'src/app/api/services/login.service';
-import { SocketService } from '../../api/socket.service';
 import { AlertService } from '../../shared/alert/alert.service';
 import { ApiError } from '../../api/api.error';
 import { ApiErrorEnum } from 'ptcg-server';
@@ -25,6 +24,7 @@ import { environment } from '../../../environments/environment';
 import { ChangeServerPopupComponent } from '../change-server-popup/change-server-popup.component';
 import { TwinleafFormField } from '../../shared/twinleaf-form/twinleaf-form.component';
 import { resolveTransportMode } from '../../api/transport-mode';
+import { GAME_TRANSPORT, GameTransport } from '../../api/game-transport';
 
 @UntilDestroy()
 @Component({
@@ -111,10 +111,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     private loginService: LoginService,
     private router: Router,
     private route: ActivatedRoute,
-    private socketService: SocketService,
     private alertService: AlertService,
     private translate: TranslateService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.redirectUrl = this.route.snapshot.queryParams['redirectUrl'] || '/games';
   }
@@ -128,7 +128,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     const apiUrl = this.loginRememberService.apiUrl;
     if (apiUrl && this.apiService.getApiUrl() !== apiUrl) {
       this.apiService.setApiUrl(apiUrl);
-      this.socketService.setServerUrl(apiUrl);
+      this.gameTransport.setServerUrl(apiUrl);
     }
 
     // Load saved username
