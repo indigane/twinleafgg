@@ -26,6 +26,8 @@ This file tracks the current execution plan. It should contain as much or as lit
   - `LocalGameTransportService` now hosts an in-browser runtime using `Store` with local handlers for `core:createGame`, `game:join`, `game:getStatus`, `game:action:passTurn`, and `game:action:resolvePrompt`.
   - Runtime now emits `core:createGame`/`core:gameInfo` and `game[<id>]:stateChange` events through the transport callback channel.
   - Added direct local handlers for common game actions (`ability`/`trainerAbility`/`energyAbility`/`attack`/`stadium`/`playCard`/`reorder*`/`retreat`/`appendLog`/`changeAvatar`/`concede`) to reduce socket-only assumptions in UI flows.
+  - Added runtime lifecycle parity (`game:leave`, `game:rejoin`, FINISHED -> `core:deleteGame`) and local `playerStats`/`timerUpdate` payloads.
+  - Added initial local undo/rejoin support (`game:canUndo`, `game:action:undo`, `rejoinSuccess$`) using serializer-backed state history.
 - Slice C (prompt resolution parity): Pending
 
 ## Current Baseline Findings
