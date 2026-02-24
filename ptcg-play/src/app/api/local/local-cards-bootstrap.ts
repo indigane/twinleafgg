@@ -1,7 +1,13 @@
 import { Card } from 'ptcg-server';
 import * as PtcgServer from 'ptcg-server';
 
+let cachedLocalRuntimeCards: Card[] | undefined;
+
 export function getLocalRuntimeCards(): Card[] {
+  if (cachedLocalRuntimeCards) {
+    return cachedLocalRuntimeCards;
+  }
+
   const cards: Card[] = [];
   const seen = new Set<string>();
 
@@ -27,5 +33,6 @@ export function getLocalRuntimeCards(): Card[] {
     }
   }
 
-  return cards;
+  cachedLocalRuntimeCards = cards;
+  return cachedLocalRuntimeCards;
 }
