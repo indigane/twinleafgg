@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/legacy-dialog';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { SocketService } from '../../../api/socket.service';
+import { GAME_TRANSPORT, GameTransport } from '../../../api/game-transport';
 
 interface ReconnectionDialogData {
   gameId?: number;
@@ -32,7 +32,7 @@ export class ReconnectionDialogComponent implements OnInit, OnDestroy {
   constructor(
     private dialogRef: MatDialogRef<ReconnectionDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ReconnectionDialogData,
-    private socketService: SocketService
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     // Prevent dialog from being closed by clicking outside or pressing escape
     this.dialogRef.disableClose = true;
@@ -43,14 +43,14 @@ export class ReconnectionDialogComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Subscribe to reconnection status updates
-    this.socketService.reconnectionStatus$
+    this.gameTransport.reconnectionStatus$
       .pipe(takeUntil(this.destroy$))
       .subscribe(status => {
         this.reconnectionStatus = status;
       });
 
     // Subscribe to reconnection events
-    this.socketService.reconnectionEvents$
+    this.gameTransport.reconnectionEvents$
       .pipe(takeUntil(this.destroy$))
       .subscribe(event => {
         switch (event.type) {
@@ -79,7 +79,7 @@ export class ReconnectionDialogComponent implements OnInit, OnDestroy {
     this.isManualReconnecting = true;
     this.showManualOptions = false;
 
-    this.socketService.manualReconnect()
+    this.gameTransport.manualReconnect()
       .pipe(takeUntil(this.destroy$))
       .subscribe(
         (success) => {

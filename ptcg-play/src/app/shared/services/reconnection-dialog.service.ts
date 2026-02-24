@@ -1,10 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { MatLegacyDialog as MatDialog, MatLegacyDialogRef as MatDialogRef } from '@angular/material/legacy-dialog';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 
-import { SocketService } from '../../api/socket.service';
+import { GAME_TRANSPORT, GameTransport } from '../../api/game-transport';
 import { ReconnectionDialogComponent } from '../components/reconnection-dialog/reconnection-dialog.component';
 
 @Injectable({
@@ -18,15 +18,15 @@ export class ReconnectionDialogService {
 
   constructor(
     private dialog: MatDialog,
-    private socketService: SocketService,
-    private router: Router
+    private router: Router,
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.initializeReconnectionHandling();
   }
 
   private initializeReconnectionHandling(): void {
     // Listen for reconnection events
-    this.socketService.reconnectionEvents$
+    this.gameTransport.reconnectionEvents$
       .pipe(takeUntil(this.destroy$))
       .subscribe(event => {
         switch (event.type) {
@@ -47,7 +47,7 @@ export class ReconnectionDialogService {
       });
 
     // Listen for connection status changes
-    this.socketService.connection
+    this.gameTransport.connection
       .pipe(
         takeUntil(this.destroy$),
         filter(connected => connected === true)
@@ -122,7 +122,7 @@ export class ReconnectionDialogService {
 
   private handleReturnToMenu(): void {
     // Clear any game state and navigate to main menu
-    this.socketService.clearGameId();
+    this.gameTransport.clearGameId();
     this.router.navigate(['/']);
   }
 
