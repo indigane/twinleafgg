@@ -72,6 +72,7 @@ export class LocalGameTransportService implements GameTransport {
   private readonly base64 = new Base64();
   private readonly runtimes: LocalRuntime[] = [];
   private nextGameId = 1;
+  private lastKnownGameId?: number;
 
   public get connection(): Observable<boolean> {
     return this.connectionSubject.asObservable();
@@ -109,6 +110,7 @@ export class LocalGameTransportService implements GameTransport {
     this.runtimes.forEach(runtime => runtime.store.cleanup());
     this.runtimes.length = 0;
     this.nextGameId = 1;
+    this.lastKnownGameId = undefined;
   }
 
   public forceDisconnect(): void {
@@ -242,19 +244,26 @@ export class LocalGameTransportService implements GameTransport {
   }
 
   public setGameId(gameId: number): void {
-    // noop for initial local transport scaffold.
+    this.lastKnownGameId = gameId;
   }
 
   public clearGameId(): void {
-    // noop for initial local transport scaffold.
+    this.lastKnownGameId = undefined;
   }
 
   public tryRejoinAfterConnect(): void {
-    // noop for initial local transport scaffold.
+    if (this.lastKnownGameId !== undefined) {
+      this.tryRejoinGame(this.lastKnownGameId);
+    }
   }
 
   public tryRejoinGame(gameId: number): void {
-    // noop for initial local transport scaffold.
+    const runtime = this.getRuntime(gameId);
+    if (!runtime) {
+      return;
+    }
+    this.lastKnownGameId = gameId;
+    this.rejoinSuccess$.next(this.buildGameState(runtime));
   }
 
   public manualReconnect(): Observable<boolean> {
@@ -302,6 +311,7 @@ export class LocalGameTransportService implements GameTransport {
     this.runtimes.push(runtime);
 
     const gameInfo = this.buildGameInfo(runtime);
+    this.lastKnownGameId = runtime.id;
     this.notify('core:createGame', gameInfo);
     this.notify('core:gameInfo', gameInfo);
 
@@ -314,6 +324,7 @@ export class LocalGameTransportService implements GameTransport {
       return throwError(() => new Error(`Local game ${gameId} not found.`));
     }
 
+    this.lastKnownGameId = runtime.id;
     this.notify(`game[${runtime.id}]:join`, 1);
     return of(this.buildGameState(runtime));
   }
@@ -327,6 +338,9 @@ export class LocalGameTransportService implements GameTransport {
     this.notify(`game[${runtime.id}]:leave`, 1);
     this.notify('core:deleteGame', runtime.id);
     this.removeRuntime(runtime.id);
+    if (this.lastKnownGameId === runtime.id) {
+      this.lastKnownGameId = undefined;
+    }
     return of(undefined);
   }
 
@@ -532,6 +546,9 @@ export class LocalGameTransportService implements GameTransport {
     const runtimeIndex = this.runtimes.findIndex(item => item.id === gameId);
     if (runtimeIndex === -1) {
       return;
+    }
+    if (this.lastKnownGameId === gameId) {
+      this.lastKnownGameId = undefined;
     }
     this.runtimes[runtimeIndex].store.cleanup();
     this.runtimes.splice(runtimeIndex, 1);

@@ -88,6 +88,21 @@ describe('LocalGameTransportService', () => {
     });
   });
 
+  it('emits rejoinSuccess when rejoining a known local game', (done) => {
+    service.emit('core:createGame', {
+      deck: ['sv1-1', 'sv1-2']
+    }).subscribe((created: any) => {
+      service.setGameId(created.gameId);
+
+      service.rejoinSuccess$.subscribe((state: any) => {
+        expect(state.gameId).toBe(created.gameId);
+        done();
+      });
+
+      service.tryRejoinAfterConnect();
+    });
+  });
+
   it('errors for unsupported messages', (done) => {
     service.emit('matchmaking:getQueueData', {}).subscribe({
       next: () => fail('expected unsupported-message error'),
