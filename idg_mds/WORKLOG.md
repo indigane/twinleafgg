@@ -8,6 +8,18 @@ Track experiments, failed attempts, pivots, and notable discoveries during imple
 - Prefer short, factual notes over long narratives.
 - Include enough context so a future session can decide whether to retry or avoid an approach.
 
+## Debug Scripts
+
+Located in `idg_mds/`:
+
+| Script | Purpose | Prerequisites |
+|--------|---------|---------------|
+| `explore-game-flow.cjs` | E2E test: starts local game, handles prompts, plays turns | Dev server at :4200, Playwright |
+| `test-deck.cjs` | Tests CardManager population and deck validation | ptcg-server compiled |
+| `test-store.cjs` | Tests Store/AddPlayerAction state transitions | ptcg-server compiled |
+
+Run with `node idg_mds/<script>.cjs` from repo root.
+
 ## Entry Template
 - Date:
 - Area:
