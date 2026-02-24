@@ -298,7 +298,7 @@ export class LocalGameTransportService implements GameTransport {
           }
         }
       }),
-      clientIds: [1],
+      clientIds: [1, 2],
       history: []
     };
 

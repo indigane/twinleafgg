@@ -29,6 +29,7 @@ describe('LocalGameTransportService', () => {
     }).subscribe((created: any) => {
       expect(created.gameId).toBeGreaterThan(0);
       expect(created.clientIds).toContain(1);
+      expect(created.clientIds).toContain(2);
 
       service.emit('game:join', created.gameId).subscribe((joined: any) => {
         expect(joined.gameId).toBe(created.gameId);
