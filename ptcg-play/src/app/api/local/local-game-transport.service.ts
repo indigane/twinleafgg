@@ -410,6 +410,9 @@ export class LocalGameTransportService implements GameTransport {
     if (!prompt) {
       return throwError(() => new Error(`Local prompt ${params.id} not found.`));
     }
+    if ((prompt as any).playerId !== 1) {
+      return throwError(() => new Error('Local prompt is not owned by active local player.'));
+    }
 
     try {
       const decoded = prompt.decode(params.result, runtime.store.state);
