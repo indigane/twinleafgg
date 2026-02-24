@@ -31,6 +31,7 @@ This file tracks the current execution plan. It should contain as much or as lit
   - Added initial in-browser bot driving loop via `SimpleTacticsAi` so local runtime can auto-dispatch opponent actions without Node/socket backend.
   - Added local-mode game creation fallback in `GamesComponent` to bypass deck API dependencies and use a built-in starter deck when transport mode is local.
   - Added local-mode route/session bootstrap in guard path so gameplay routes can open without backend login endpoints.
+  - Added app-level local-mode gating to skip socket enable/reconnect/refresh-token loops while running browser-only transport mode.
 - Slice C (prompt resolution parity): Pending
 
 ## Current Baseline Findings

@@ -16,6 +16,7 @@ import { environment } from '../environments/environment';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
 import { ReconnectionDialogService } from './shared/services/reconnection-dialog.service';
+import { resolveTransportMode } from './api/transport-mode';
 
 @UntilDestroy()
 @Component({
@@ -31,6 +32,7 @@ export class AppComponent implements OnInit, OnDestroy {
   public showToolbar = true;
   private reconnectTimer: any;
   private reconnectSnackRef: any;
+  private readonly isLocalMode = resolveTransportMode() === 'local';
 
   constructor(
     private alertService: AlertService,
@@ -59,6 +61,9 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(untilDestroyed(this))
       .subscribe(authToken => {
         this.isLoggedIn = !!authToken;
+        if (this.isLocalMode) {
+          return;
+        }
         if (this.isLoggedIn && !this.socketService.isEnabled) {
           this.socketService.enable(authToken);
         }
@@ -69,33 +74,37 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // The reconnection dialog service will handle connection status automatically
     // We still need to handle the case where reconnection completely fails
-    this.socketService.reconnectionEvents$.pipe(
-      untilDestroyed(this)
-    ).subscribe(event => {
-      if (event.type === 'timeout' && this.isLoggedIn) {
-        // If reconnection times out completely, log the user out
-        this.dialog.closeAll();
-        this.sessionService.clear();
-        this.router.navigate(['/login']);
-      }
-    });
-
-    interval(environment.refreshTokenInterval).pipe(
-      untilDestroyed(this),
-      filter(() => !!this.sessionService.session.authToken),
-      switchMap(() => this.loginService.refreshToken())
-    ).subscribe({
-      next: response => {
-        this.sessionService.session.authToken = response.token;
-        if (this.loginRememberService.token) {
-          this.loginRememberService.rememberToken(response.token);
+    if (!this.isLocalMode) {
+      this.socketService.reconnectionEvents$.pipe(
+        untilDestroyed(this)
+      ).subscribe(event => {
+        if (event.type === 'timeout' && this.isLoggedIn) {
+          // If reconnection times out completely, log the user out
+          this.dialog.closeAll();
+          this.sessionService.clear();
+          this.router.navigate(['/login']);
         }
-        // Ensure future reconnects use the refreshed token
-        try {
-          (this.socketService.socket.io.opts.query as any).token = response.token;
-        } catch { /* noop */ }
-      }
-    });
+      });
+    }
+
+    if (!this.isLocalMode) {
+      interval(environment.refreshTokenInterval).pipe(
+        untilDestroyed(this),
+        filter(() => !!this.sessionService.session.authToken),
+        switchMap(() => this.loginService.refreshToken())
+      ).subscribe({
+        next: response => {
+          this.sessionService.session.authToken = response.token;
+          if (this.loginRememberService.token) {
+            this.loginRememberService.rememberToken(response.token);
+          }
+          // Ensure future reconnects use the refreshed token
+          try {
+            (this.socketService.socket.io.opts.query as any).token = response.token;
+          } catch { /* noop */ }
+        }
+      });
+    }
   }
 
   @HostListener('window:resize', ['$event'])
@@ -112,7 +121,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.socketService.disable();
+    if (!this.isLocalMode) {
+      this.socketService.disable();
+    }
     this.reconnectionDialogService.destroy();
   }
 }
