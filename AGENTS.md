@@ -44,6 +44,20 @@ Out of scope for this project:
 - Use red/green TDD as the default workflow.
 - Playwright is available in this environment; use it for browser-level verification when relevant.
 
+## Compatibility and Drift Guardrails
+- Run compatibility checks as a recurring loop, not a one-time phase:
+  - Do a quick compatibility review after each meaningful slice (or every ~3-5 commits).
+  - Check both direct conflict risk (same files) and semantic drift risk (non-conflicting but behavior/interface drift).
+- Prefer additive wrappers/adapters/helpers over large edits in upstream-hot files.
+- Centralize local-mode behavior in `ptcg-play/src/app/api/local/*` where possible.
+- Favor contract-focused tests over brittle UI snapshots:
+  - Keep tests that verify message/transport surface and payload shape expectations.
+  - Avoid tests that overfit implementation details likely to churn upstream.
+- When adding local fallbacks for backend behavior, document the source contract and expected parity boundaries in `idg_mds/WORKLOG.md`.
+- During reviews, explicitly classify risks:
+  - `text-conflict risk`: likely merge conflicts in shared files.
+  - `semantic-drift risk`: likely runtime breakage after rebase despite clean merge.
+
 ## Local Toolchain Notes
 - Host Node is currently v22, while project engines target <=18.
 - Prefer Node 18 for project scripts using the root `Makefile` targets (which wrap npm via `npx -p node@18 -p npm@10`).
