@@ -42,6 +42,7 @@ export class GamesComponent implements OnInit, OnDestroy {
   public selectedFormat: Format | null = null;
   public isDevelopmentMode = true; // Set to false in production
   public sidebarOpen = false;
+  public isLocalMode = false;
 
   constructor(
     private alertService: AlertService,
@@ -58,6 +59,7 @@ export class GamesComponent implements OnInit, OnDestroy {
     @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.games$ = this.sessionService.get(session => session.games);
+    this.isLocalMode = this.gameTransport.mode === 'local';
   }
 
   ngOnInit() {

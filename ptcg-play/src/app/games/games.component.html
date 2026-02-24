@@ -10,6 +10,9 @@
   <!-- Main content area - Full screen for matchmaking -->
   <div class="main-content" [class.sidebar-open]="sidebarOpen">
     <div class="matchmaking-container">
+      <div *ngIf="isLocalMode" style="margin: 12px 0 16px; display: flex; justify-content: center;">
+        <button mat-raised-button color="primary" (click)="createGame()">Start Local Bot Match</button>
+      </div>
       <ptcg-matchmaking-lobby (formatSelected)="onFormatSelected($event)"></ptcg-matchmaking-lobby>
     </div>
 
