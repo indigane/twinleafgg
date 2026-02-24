@@ -74,7 +74,9 @@ export class ApiModule {
       )
       .subscribe(coreInfo => {
         mainService.init(coreInfo);
-        messageService.init();
+        if (transport.mode === 'socket') {
+          messageService.init();
+        }
         transport.tryRejoinAfterConnect();
       });
 
