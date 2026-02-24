@@ -65,6 +65,7 @@ Expected startup signal:
 - Server tests: `make server-test`
 - Client build (local config): `make play-build-local`
 - Browser smoke (local transport): `make play-smoke-local`
+  - Note: this target ensures Playwright Chromium is installed before running the smoke capture.
 
 ## Known Baseline Warnings
 - Sass division deprecation warnings in multiple `.scss` files.
