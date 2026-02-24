@@ -28,6 +28,7 @@ This file tracks the current execution plan. It should contain as much or as lit
   - Added direct local handlers for common game actions (`ability`/`trainerAbility`/`energyAbility`/`attack`/`stadium`/`playCard`/`reorder*`/`retreat`/`appendLog`/`changeAvatar`/`concede`) to reduce socket-only assumptions in UI flows.
   - Added runtime lifecycle parity (`game:leave`, `game:rejoin`, FINISHED -> `core:deleteGame`) and local `playerStats`/`timerUpdate` payloads.
   - Added initial local undo/rejoin support (`game:canUndo`, `game:action:undo`, `rejoinSuccess$`) using serializer-backed state history.
+  - Added initial in-browser bot driving loop via `SimpleTacticsAi` so local runtime can auto-dispatch opponent actions without Node/socket backend.
 - Slice C (prompt resolution parity): Pending
 
 ## Current Baseline Findings

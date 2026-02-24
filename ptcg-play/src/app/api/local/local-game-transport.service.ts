@@ -24,6 +24,7 @@ import {
   ReorderHandAction,
   ResolvePromptAction,
   RetreatAction,
+  SimpleTacticsAi,
   State,
   StateSerializer,
   Store,
@@ -31,6 +32,10 @@ import {
   UseEnergyAbilityAction,
   UseStadiumAction,
   UseTrainerAbilityAction,
+  allPromptResolvers,
+  allSimpleTactics,
+  defaultArbiterOptions,
+  defaultStateScores,
   UserInfo
 } from 'ptcg-server';
 
@@ -48,6 +53,8 @@ interface LocalRuntime {
   store: Store;
   clientIds: number[];
   history: any[];
+  botAi: SimpleTacticsAi;
+  botRunning: boolean;
 }
 
 @Injectable()
@@ -299,7 +306,18 @@ export class LocalGameTransportService implements GameTransport {
         }
       }),
       clientIds: [1, 2],
-      history: []
+      history: [],
+      botAi: new SimpleTacticsAi(
+        { id: 2 } as any,
+        {
+          tactics: allSimpleTactics,
+          promptResolvers: allPromptResolvers,
+          scores: defaultStateScores,
+          arbiter: defaultArbiterOptions
+        },
+        params.deck
+      ),
+      botRunning: false
     };
 
     runtime.store.state.rules = settings.rules;
@@ -309,6 +327,8 @@ export class LocalGameTransportService implements GameTransport {
     runtime.store.dispatch(new AddPlayerAction(2, 'Local Opponent', params.deck));
 
     this.runtimes.push(runtime);
+
+    this.runBotUntilStable(runtime);
 
     const gameInfo = this.buildGameInfo(runtime);
     this.lastKnownGameId = runtime.id;
@@ -566,10 +586,38 @@ export class LocalGameTransportService implements GameTransport {
     try {
       runtime.history.push(this.serializer.serialize(runtime.store.state));
       runtime.store.dispatch(action as any);
+      this.runBotUntilStable(runtime);
       return of(undefined);
     } catch (error) {
       runtime.history.pop();
       return throwError(() => error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  private runBotUntilStable(runtime: LocalRuntime): void {
+    if (runtime.botRunning) {
+      return;
+    }
+
+    runtime.botRunning = true;
+    try {
+      let steps = 0;
+      while (steps < 200) {
+        const action = runtime.botAi.decodeNextAction(runtime.store.state);
+        if (!action) {
+          break;
+        }
+
+        try {
+          runtime.store.dispatch(action as any);
+        } catch {
+          break;
+        }
+
+        steps += 1;
+      }
+    } finally {
+      runtime.botRunning = false;
     }
   }
 
