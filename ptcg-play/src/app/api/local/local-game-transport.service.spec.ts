@@ -67,13 +67,22 @@ describe('LocalGameTransportService', () => {
     service.emit('core:createGame', {
       deck: ['sv1-1', 'sv1-2']
     }).subscribe((created: any) => {
+      let undoingEmitted = false;
+      service.on(`game[${created.gameId}]:undoing`, (event: any) => {
+        undoingEmitted = true;
+        expect(event.playerName).toBe('Local Player');
+      });
+
       service.emit('game:action:passTurn', { gameId: created.gameId }).subscribe({
         next: () => {
           service.emit('game:canUndo', { gameId: created.gameId }).subscribe((status: any) => {
             expect(status.canUndo).toBeTrue();
 
             service.emit('game:action:undo', { gameId: created.gameId }).subscribe({
-              next: () => done(),
+              next: () => {
+                expect(undoingEmitted).toBeTrue();
+                done();
+              },
               error: (error) => {
                 fail(error);
                 done();

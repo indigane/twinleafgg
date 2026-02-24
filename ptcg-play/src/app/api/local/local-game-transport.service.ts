@@ -498,6 +498,8 @@ export class LocalGameTransportService implements GameTransport {
       return throwError(() => new Error('Local undo is not available yet.'));
     }
 
+    this.notify(`game[${runtime.id}]:undoing`, { playerName: LOCAL_PLAYER_NAME });
+
     runtime.store.state = this.serializer.deserialize(previous as any);
 
     const playerStats = this.buildPlayerStats(runtime);
