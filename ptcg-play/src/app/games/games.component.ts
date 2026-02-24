@@ -99,7 +99,12 @@ export class GamesComponent implements OnInit, OnDestroy {
           finalize(() => { this.loading = false; })
         )
         .subscribe({
-          next: () => { },
+          next: (createdGame: any) => {
+            const gameId = createdGame?.gameId;
+            if (typeof gameId === 'number') {
+              this.router.navigate(['/table', gameId]);
+            }
+          },
           error: () => {
             this.alertService.toast(this.translate.instant('ERROR_UNKNOWN'));
           }
