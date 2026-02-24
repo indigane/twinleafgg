@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ApiErrorEnum } from 'ptcg-server';
 import { map, switchMap, catchError, timeout, filter, takeUntil } from 'rxjs/operators';
 import { combineLatest, Observable } from 'rxjs';
@@ -11,8 +11,8 @@ import { LoginResponse, InfoResponse } from '../interfaces/login.interface';
 import { MessageService } from './message.service';
 import { ProfileService } from './profile.service';
 import { SessionService } from '../../shared/session/session.service';
-import { SocketService } from '../socket.service';
 import { environment } from '../../../environments/environment';
+import { GAME_TRANSPORT, GameTransport } from '../game-transport';
 
 @Injectable()
 export class LoginService {
@@ -24,7 +24,7 @@ export class LoginService {
     private messageService: MessageService,
     private profileService: ProfileService,
     private sessionService: SessionService,
-    private socketService: SocketService
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {}
 
   public login(name: string, password: string, loginAborted$: Observable<void>): Observable<LoginResponse> {
@@ -91,12 +91,12 @@ export class LoginService {
   }
 
   private waitForSocketConnection(token: string): Observable<boolean> {
-    this.socketService.enable(token);
-    return this.socketService.connection.pipe(
+    this.gameTransport.enable(token);
+    return this.gameTransport.connection.pipe(
       filter(connected => connected),
       timeout(environment.timeout),
       catchError(error => {
-        this.socketService.disable();
+        this.gameTransport.disable();
         throw error;
       }));
   }
