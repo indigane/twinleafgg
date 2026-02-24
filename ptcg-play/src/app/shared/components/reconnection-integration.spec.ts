@@ -2,15 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
+import { GAME_TRANSPORT, GameTransport } from '../../api/game-transport';
 
 import { ReconnectionDialogService } from '../services/reconnection-dialog.service';
-import { SocketService } from '../../api/socket.service';
 import { ConnectionStatusComponent } from './connection-status/connection-status.component';
 import { MaterialModule } from '../material.module';
 
 describe('Reconnection Integration', () => {
   let mockDialog: jasmine.SpyObj<MatDialog>;
-  let mockSocketService: jasmine.SpyObj<SocketService>;
+  let mockGameTransport: jasmine.SpyObj<GameTransport>;
   let mockRouter: jasmine.SpyObj<Router>;
   let reconnectionDialogService: ReconnectionDialogService;
   let connectionStatusComponent: ConnectionStatusComponent;
@@ -26,7 +26,7 @@ describe('Reconnection Integration', () => {
 
     mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
     mockRouter = jasmine.createSpyObj('Router', ['navigate']);
-    mockSocketService = jasmine.createSpyObj('SocketService', ['clearGameId'], {
+    mockGameTransport = jasmine.createSpyObj('GameTransport', ['clearGameId'], {
       reconnectionEvents$: reconnectionEventsSubject.asObservable(),
       connection: connectionSubject.asObservable(),
       reconnectionStatus$: reconnectionStatusSubject.asObservable()
@@ -38,7 +38,7 @@ describe('Reconnection Integration', () => {
       providers: [
         ReconnectionDialogService,
         { provide: MatDialog, useValue: mockDialog },
-        { provide: SocketService, useValue: mockSocketService },
+        { provide: GAME_TRANSPORT, useValue: mockGameTransport },
         { provide: Router, useValue: mockRouter }
       ]
     }).compileComponents();

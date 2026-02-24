@@ -2,13 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 
 import { ConnectionStatusComponent } from './connection-status.component';
-import { SocketService } from '../../../api/socket.service';
+import { GAME_TRANSPORT, GameTransport } from '../../../api/game-transport';
 import { MaterialModule } from '../../material.module';
 
 describe('ConnectionStatusComponent', () => {
   let component: ConnectionStatusComponent;
   let fixture: ComponentFixture<ConnectionStatusComponent>;
-  let mockSocketService: jasmine.SpyObj<SocketService>;
+  let mockGameTransport: jasmine.SpyObj<GameTransport>;
   let connectionSubject: Subject<boolean>;
   let reconnectionStatusSubject: Subject<any>;
 
@@ -16,7 +16,7 @@ describe('ConnectionStatusComponent', () => {
     connectionSubject = new Subject();
     reconnectionStatusSubject = new Subject();
 
-    mockSocketService = jasmine.createSpyObj('SocketService', [], {
+    mockGameTransport = jasmine.createSpyObj('GameTransport', [], {
       connection: connectionSubject.asObservable(),
       reconnectionStatus$: reconnectionStatusSubject.asObservable()
     });
@@ -25,7 +25,7 @@ describe('ConnectionStatusComponent', () => {
       declarations: [ConnectionStatusComponent],
       imports: [MaterialModule],
       providers: [
-        { provide: SocketService, useValue: mockSocketService }
+        { provide: GAME_TRANSPORT, useValue: mockGameTransport }
       ]
     }).compileComponents();
 

@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 
 import { SocketService } from './socket.service';
 import { ReconnectionDialogService } from '../shared/services/reconnection-dialog.service';
+import { GAME_TRANSPORT } from './game-transport';
 
 describe('Socket Reconnection Integration', () => {
   let socketService: SocketService;
@@ -20,6 +21,7 @@ describe('Socket Reconnection Integration', () => {
       providers: [
         SocketService,
         ReconnectionDialogService,
+        { provide: GAME_TRANSPORT, useExisting: SocketService },
         { provide: MatDialog, useValue: mockDialog },
         { provide: Router, useValue: mockRouter }
       ]

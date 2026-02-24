@@ -11,7 +11,7 @@ import { GameService } from './api/services/game.service';
 import { LoginService } from './api/services/login.service';
 import { MaterialModule } from './shared/material.module';
 import { SessionService } from './shared/session/session.service';
-import { SocketService } from './api/socket.service';
+import { GAME_TRANSPORT } from './api/game-transport';
 
 class SessionServiceMock {
   public get() { return EMPTY; }
@@ -34,7 +34,7 @@ describe('AppComponent', () => {
         { provide: GameService, useValue: {} },
         { provide: LoginService, useValue: {} },
         { provide: SessionService, useClass: SessionServiceMock },
-        { provide: SocketService, useValue: {} }
+        { provide: GAME_TRANSPORT, useValue: {} }
       ],
       schemas: [ NO_ERRORS_SCHEMA ]
     }).compileComponents();

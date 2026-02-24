@@ -4,13 +4,13 @@ import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
 
 import { ReconnectionDialogService } from './reconnection-dialog.service';
-import { SocketService } from '../../api/socket.service';
+import { GAME_TRANSPORT, GameTransport } from '../../api/game-transport';
 import { ReconnectionDialogComponent } from '../components/reconnection-dialog/reconnection-dialog.component';
 
 describe('ReconnectionDialogService', () => {
   let service: ReconnectionDialogService;
   let mockDialog: jasmine.SpyObj<MatDialog>;
-  let mockSocketService: jasmine.SpyObj<SocketService>;
+  let mockGameTransport: jasmine.SpyObj<GameTransport>;
   let mockRouter: jasmine.SpyObj<Router>;
   let mockDialogRef: jasmine.SpyObj<MatDialogRef<ReconnectionDialogComponent>>;
   let reconnectionEventsSubject: Subject<any>;
@@ -26,7 +26,7 @@ describe('ReconnectionDialogService', () => {
     mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
     mockDialog.open.and.returnValue(mockDialogRef);
 
-    mockSocketService = jasmine.createSpyObj('SocketService', ['clearGameId'], {
+    mockGameTransport = jasmine.createSpyObj('GameTransport', ['clearGameId'], {
       reconnectionEvents$: reconnectionEventsSubject.asObservable(),
       connection: connectionSubject.asObservable()
     });
@@ -37,7 +37,7 @@ describe('ReconnectionDialogService', () => {
       providers: [
         ReconnectionDialogService,
         { provide: MatDialog, useValue: mockDialog },
-        { provide: SocketService, useValue: mockSocketService },
+        { provide: GAME_TRANSPORT, useValue: mockGameTransport },
         { provide: Router, useValue: mockRouter }
       ]
     });
@@ -112,7 +112,7 @@ describe('ReconnectionDialogService', () => {
 
     service.showReconnectionDialog();
 
-    expect(mockSocketService.clearGameId).toHaveBeenCalled();
+    expect(mockGameTransport.clearGameId).toHaveBeenCalled();
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
   });
 

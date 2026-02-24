@@ -3,14 +3,14 @@ import { MatLegacyDialogRef as MatDialogRef, MAT_LEGACY_DIALOG_DATA as MAT_DIALO
 import { of, Subject } from 'rxjs';
 
 import { ReconnectionDialogComponent } from './reconnection-dialog.component';
-import { SocketService } from '../../../api/socket.service';
+import { GAME_TRANSPORT, GameTransport } from '../../../api/game-transport';
 import { MaterialModule } from '../../material.module';
 
 describe('ReconnectionDialogComponent', () => {
   let component: ReconnectionDialogComponent;
   let fixture: ComponentFixture<ReconnectionDialogComponent>;
   let mockDialogRef: jasmine.SpyObj<MatDialogRef<ReconnectionDialogComponent>>;
-  let mockSocketService: jasmine.SpyObj<SocketService>;
+  let mockGameTransport: jasmine.SpyObj<GameTransport>;
   let reconnectionStatusSubject: Subject<any>;
   let reconnectionEventsSubject: Subject<any>;
 
@@ -21,7 +21,7 @@ describe('ReconnectionDialogComponent', () => {
     mockDialogRef = jasmine.createSpyObj('MatDialogRef', ['close']);
     mockDialogRef.disableClose = false;
 
-    mockSocketService = jasmine.createSpyObj('SocketService', ['manualReconnect'], {
+    mockGameTransport = jasmine.createSpyObj('GameTransport', ['manualReconnect'], {
       reconnectionStatus$: reconnectionStatusSubject.asObservable(),
       reconnectionEvents$: reconnectionEventsSubject.asObservable()
     });
@@ -32,7 +32,7 @@ describe('ReconnectionDialogComponent', () => {
       providers: [
         { provide: MatDialogRef, useValue: mockDialogRef },
         { provide: MAT_DIALOG_DATA, useValue: {} },
-        { provide: SocketService, useValue: mockSocketService }
+        { provide: GAME_TRANSPORT, useValue: mockGameTransport }
       ]
     }).compileComponents();
 
@@ -89,17 +89,17 @@ describe('ReconnectionDialogComponent', () => {
   });
 
   it('should handle manual reconnection success', () => {
-    mockSocketService.manualReconnect.and.returnValue(of(true));
+    mockGameTransport.manualReconnect.and.returnValue(of(true));
 
     component.manualReconnect();
 
     expect(component.isManualReconnecting).toBe(true);
     expect(component.showManualOptions).toBe(false);
-    expect(mockSocketService.manualReconnect).toHaveBeenCalled();
+    expect(mockGameTransport.manualReconnect).toHaveBeenCalled();
   });
 
   it('should handle manual reconnection failure', () => {
-    mockSocketService.manualReconnect.and.returnValue(of(false));
+    mockGameTransport.manualReconnect.and.returnValue(of(false));
 
     component.manualReconnect();
 
