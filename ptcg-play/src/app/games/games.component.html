@@ -13,7 +13,7 @@
       <div *ngIf="isLocalMode" style="margin: 12px 0 16px; display: flex; justify-content: center;">
         <button mat-raised-button color="primary" (click)="createGame()">Start Local Bot Match</button>
       </div>
-      <ptcg-matchmaking-lobby (formatSelected)="onFormatSelected($event)"></ptcg-matchmaking-lobby>
+      <ptcg-matchmaking-lobby *ngIf="!isLocalMode" (formatSelected)="onFormatSelected($event)"></ptcg-matchmaking-lobby>
     </div>
 
     <!-- Development Test Button for Reconnection Dialog -->
