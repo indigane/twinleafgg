@@ -23,8 +23,7 @@ import { Format } from 'ptcg-server';
 import { ReconnectionDialogComponent } from '../shared/components/reconnection-dialog/reconnection-dialog.component';
 import { ToolbarService } from '../shared/services/toolbar.service';
 import { GAME_TRANSPORT, GameTransport } from '../api/game-transport';
-import { createLocalGameSettings } from '../api/local/local-game-settings';
-import { getLocalStarterDeck } from '../api/local/local-starter-deck';
+import { LocalMatchFlowService } from '../api/local/local-match-flow.service';
 
 @UntilDestroy()
 @Component({
@@ -58,6 +57,7 @@ export class GamesComponent implements OnInit, OnDestroy {
     private gameService: GameService,
     private friendsService: FriendsService,
     private toolbarService: ToolbarService,
+    private localMatchFlowService: LocalMatchFlowService,
     @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.games$ = this.sessionService.get(session => session.games);
@@ -94,7 +94,7 @@ export class GamesComponent implements OnInit, OnDestroy {
   public createGame(invitedId?: number) {
     if (this.gameTransport.mode === 'local') {
       this.loading = true;
-      this.mainSevice.createGame(getLocalStarterDeck(), createLocalGameSettings())
+      this.localMatchFlowService.createLocalGame()
         .pipe(
           untilDestroyed(this),
           finalize(() => { this.loading = false; })

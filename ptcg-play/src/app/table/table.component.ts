@@ -18,7 +18,7 @@ import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack
 import { SettingsService } from './table-sidebar/settings-dialog/settings.service';
 import { Board3dAccessService } from '../shared/services/board3d-access.service';
 import { GAME_TRANSPORT, GameTransport } from '../api/game-transport';
-import { getLocalStarterDeck } from '../api/local/local-starter-deck';
+import { LocalMatchFlowService } from '../api/local/local-match-flow.service';
 
 @UntilDestroy()
 @Component({
@@ -84,6 +84,7 @@ export class TableComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private settingsService: SettingsService,
     private board3dAccessService: Board3dAccessService,
+    private localMatchFlowService: LocalMatchFlowService,
     @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.gameStates$ = this.sessionService.get(session => session.gameStates);
@@ -195,7 +196,7 @@ export class TableComponent implements OnInit, OnDestroy {
 
   public play() {
     if (this.gameTransport.mode === 'local') {
-      this.gameService.play(this.gameState.gameId, getLocalStarterDeck());
+      this.localMatchFlowService.playLocalGame(this.gameState.gameId);
       return;
     }
 
