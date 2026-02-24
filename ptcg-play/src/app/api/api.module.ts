@@ -24,6 +24,8 @@ import { SocketGameTransportAdapter } from './socket-game-transport.adapter';
 import { LocalGameTransportService } from './local/local-game-transport.service';
 import { GAME_TRANSPORT, GameTransport } from './game-transport';
 import { resolveTransportMode } from './transport-mode';
+import { CardsBaseService } from '../shared/cards/cards-base.service';
+import { getLocalRuntimeCards } from './local/local-cards-bootstrap';
 
 @NgModule({
   imports: [
@@ -64,6 +66,7 @@ export class ApiModule {
   constructor(
     mainService: MainService,
     messageService: MessageService,
+    cardsBaseService: CardsBaseService,
     @Inject(GAME_TRANSPORT) transport: GameTransport
   ) {
 
@@ -73,6 +76,9 @@ export class ApiModule {
         switchMap(() => mainService.getCoreInfo())
       )
       .subscribe(coreInfo => {
+        if (transport.mode === 'local' && cardsBaseService.getCards().length === 0) {
+          cardsBaseService.setCards(getLocalRuntimeCards());
+        }
         mainService.init(coreInfo);
         if (transport.mode === 'socket') {
           messageService.init();
