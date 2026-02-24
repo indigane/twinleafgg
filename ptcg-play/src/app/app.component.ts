@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener, ElementRef, OnDestroy, Inject } from '@angular/core';
 
 import { UserInfo } from 'ptcg-server';
 import { Observable, interval } from 'rxjs';
@@ -10,13 +10,13 @@ import { AlertService } from './shared/alert/alert.service';
 import { LoginRememberService } from './login/login-remember.service';
 import { LoginService } from './api/services/login.service';
 import { SessionService } from './shared/session/session.service';
-import { SocketService } from './api/socket.service';
 import { TranslateService } from '@ngx-translate/core';
 import { environment } from '../environments/environment';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
 import { ReconnectionDialogService } from './shared/services/reconnection-dialog.service';
 import { resolveTransportMode } from './api/transport-mode';
+import { GAME_TRANSPORT, GameTransport } from './api/game-transport';
 
 @UntilDestroy()
 @Component({
@@ -42,10 +42,10 @@ export class AppComponent implements OnInit, OnDestroy {
     private loginRememberService: LoginRememberService,
     private router: Router,
     private sessionService: SessionService,
-    private socketService: SocketService,
     private translate: TranslateService,
     private snackBar: MatSnackBar,
-    private reconnectionDialogService: ReconnectionDialogService
+    private reconnectionDialogService: ReconnectionDialogService,
+    @Inject(GAME_TRANSPORT) private gameTransport: GameTransport
   ) {
     this.authToken$ = this.sessionService.get(session => session.authToken);
     setTimeout(() => this.onResize());
@@ -64,18 +64,18 @@ export class AppComponent implements OnInit, OnDestroy {
         if (this.isLocalMode) {
           return;
         }
-        if (this.isLoggedIn && !this.socketService.isEnabled) {
-          this.socketService.enable(authToken);
+        if (this.isLoggedIn && !this.gameTransport.isEnabled) {
+          this.gameTransport.enable(authToken);
         }
-        if (!this.isLoggedIn && this.socketService.isEnabled) {
-          this.socketService.disable();
+        if (!this.isLoggedIn && this.gameTransport.isEnabled) {
+          this.gameTransport.disable();
         }
       });
 
     // The reconnection dialog service will handle connection status automatically
     // We still need to handle the case where reconnection completely fails
     if (!this.isLocalMode) {
-      this.socketService.reconnectionEvents$.pipe(
+      this.gameTransport.reconnectionEvents$.pipe(
         untilDestroyed(this)
       ).subscribe(event => {
         if (event.type === 'timeout' && this.isLoggedIn) {
@@ -98,10 +98,7 @@ export class AppComponent implements OnInit, OnDestroy {
           if (this.loginRememberService.token) {
             this.loginRememberService.rememberToken(response.token);
           }
-          // Ensure future reconnects use the refreshed token
-          try {
-            (this.socketService.socket.io.opts.query as any).token = response.token;
-          } catch { /* noop */ }
+          this.gameTransport.updateAuthToken(response.token);
         }
       });
     }
@@ -122,7 +119,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (!this.isLocalMode) {
-      this.socketService.disable();
+      this.gameTransport.disable();
     }
     this.reconnectionDialogService.destroy();
   }

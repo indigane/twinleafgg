@@ -37,6 +37,7 @@ export interface GameTransport {
   readonly rejoinSuccess$: Subject<GameState>;
 
   setServerUrl(apiUrl: string): void;
+  updateAuthToken(authToken: string): void;
   enable(authToken: string): void;
   disable(): void;
   forceDisconnect(): void;

@@ -151,6 +151,10 @@ export class SocketService {
     this.enabled = true;
   }
 
+  public updateAuthToken(authToken: string): void {
+    (this.socket.io.opts.query as any).token = authToken;
+  }
+
   public disable() {
     this.off();
     this.stopAutoReconnection();

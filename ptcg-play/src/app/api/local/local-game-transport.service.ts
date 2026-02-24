@@ -105,6 +105,10 @@ export class LocalGameTransportService implements GameTransport {
     // Local transport runs in-browser; no remote server URL needed.
   }
 
+  public updateAuthToken(authToken: string): void {
+    // noop for local transport.
+  }
+
   public enable(authToken: string): void {
     this.enabled = true;
     this.connectionSubject.next(true);

@@ -51,6 +51,10 @@ export class SocketGameTransportAdapter implements GameTransport {
     this.socketService.enable(authToken);
   }
 
+  public updateAuthToken(authToken: string): void {
+    this.socketService.updateAuthToken(authToken);
+  }
+
   public disable(): void {
     this.socketService.disable();
   }
