@@ -13,6 +13,7 @@ import { HttpClient } from '@angular/common/http';
 import { FavoritesService } from '../../api/services/favorites.service';
 import { ProfileService } from '../../api/services/profile.service';
 import { CardArtwork } from '../../api/interfaces/cards.interface';
+import { resolveTransportMode } from '../../api/transport-mode';
 
 @Injectable({
   providedIn: 'root'
@@ -211,6 +212,9 @@ export class CardsBaseService implements OnDestroy {
   }
 
   private isAuthenticated(): boolean {
+    if (resolveTransportMode() === 'local') {
+      return false;
+    }
     const session = this.sessionService.session;
     return !!(session.authToken && session.loggedUserId);
   }
