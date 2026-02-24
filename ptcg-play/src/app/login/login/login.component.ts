@@ -24,6 +24,7 @@ import { ApiErrorEnum } from 'ptcg-server';
 import { environment } from '../../../environments/environment';
 import { ChangeServerPopupComponent } from '../change-server-popup/change-server-popup.component';
 import { TwinleafFormField } from '../../shared/twinleaf-form/twinleaf-form.component';
+import { resolveTransportMode } from '../../api/transport-mode';
 
 @UntilDestroy()
 @Component({
@@ -119,6 +120,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    if (resolveTransportMode() === 'local') {
+      this.router.navigate([this.redirectUrl]);
+      return;
+    }
+
     const apiUrl = this.loginRememberService.apiUrl;
     if (apiUrl && this.apiService.getApiUrl() !== apiUrl) {
       this.apiService.setApiUrl(apiUrl);
