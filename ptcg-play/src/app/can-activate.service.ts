@@ -6,6 +6,8 @@ import { SessionService } from './shared/session/session.service';
 import { TranslateService } from '@ngx-translate/core';
 import { AlertService } from './shared/alert/alert.service';
 import { LoginService } from './api/services/login.service';
+import { Rank } from 'ptcg-server';
+import { resolveTransportMode } from './api/transport-mode';
 
 export const canActivateGuard: CanActivateFn = (
   route: ActivatedRouteSnapshot,
@@ -20,6 +22,31 @@ export const canActivateGuard: CanActivateFn = (
   const loggedUserId = sessionService.session.loggedUserId;
   const loggedUser = loggedUserId && sessionService.session.users[loggedUserId];
   const isLoggedIn = !!loggedUser;
+
+  if (!isLoggedIn && resolveTransportMode() === 'local') {
+    sessionService.set({
+      authToken: 'local-mode',
+      loggedUserId: 1,
+      clientId: 1,
+      users: {
+        ...sessionService.session.users,
+        1: {
+          connected: true,
+          userId: 1,
+          name: 'Local Player',
+          email: 'local-player@twinleaf.gg',
+          registered: 1,
+          lastSeen: Math.floor(Date.now() / 1000),
+          ranking: 1000,
+          rank: Rank.POKE,
+          lastRankingChange: 0,
+          avatarFile: '',
+          roleId: 4
+        }
+      }
+    });
+    return true;
+  }
 
   if (isLoggedIn) {
     if (loggedUser!.roleId === 1) {

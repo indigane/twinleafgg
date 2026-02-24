@@ -58,6 +58,7 @@ Expected startup signal:
   - URL query: `?transport=local`
   - Local storage key: `ptcg_transport_mode=local`
 - To switch back, use `?transport=socket` or set `ptcg_transport_mode=socket`.
+- In local transport mode, guarded routes bootstrap a local mock session user so `/games` can open without backend login.
 
 ## Build Verification Commands
 - Server compile: `make server-compile`
