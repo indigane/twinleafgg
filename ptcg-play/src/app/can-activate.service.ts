@@ -8,6 +8,7 @@ import { AlertService } from './shared/alert/alert.service';
 import { LoginService } from './api/services/login.service';
 import { Rank } from 'ptcg-server';
 import { resolveTransportMode } from './api/transport-mode';
+import { environment } from '../environments/environment';
 
 export const canActivateGuard: CanActivateFn = (
   route: ActivatedRouteSnapshot,
@@ -28,6 +29,19 @@ export const canActivateGuard: CanActivateFn = (
       authToken: 'local-mode',
       loggedUserId: 1,
       clientId: 1,
+      config: {
+        apiVersion: environment.apiVersion,
+        defaultPageSize: 20,
+        scansUrl: '',
+        avatarsUrl: '',
+        sleevesUrl: '',
+        avatarFileSize: 10_000_000,
+        avatarMinSize: 256,
+        avatarMaxSize: 1024,
+        replayFileSize: 10_000_000,
+        refreshTokenInterval: environment.refreshTokenInterval,
+        board3dWhitelist: []
+      },
       users: {
         ...sessionService.session.users,
         1: {
