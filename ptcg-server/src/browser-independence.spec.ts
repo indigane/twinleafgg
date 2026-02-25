@@ -12,7 +12,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 describe('Browser Independence Verification', () => {
-  const srcRoot = path.join(__dirname);
+  // When running compiled tests from output/, resolve back to src/ for .ts source analysis
+  const srcRoot = __dirname.includes('/output') 
+    ? path.resolve(__dirname.replace('/output', '/src'))
+    : path.join(__dirname);
   const browserExportPath = path.join(srcRoot, 'browser.ts');
 
   // Forbidden import patterns that indicate backend dependencies
