@@ -33,8 +33,18 @@ Key requirements:
 5. ~~Execute Slice B: single local game loop in-browser.~~ (Done)
 6. ~~Execute Phase I: Integration API.~~ (Done)
 7. ~~Execute Phase P: Iframe packaging.~~ (Done)
-8. Execute Phase H: Hardening passes (next focus)
+8. ~~Execute Phase H: Hardening passes.~~ (Done - 74 tests)
 9. Keep de-scoping discipline: do not migrate backend features not required for simulation runtime. (Ongoing)
+
+## Post-Rebase Verification
+
+Run `./scripts/verify-after-rebase.sh` after rebasing against upstream to detect:
+1. TypeScript compilation errors (interface changes)
+2. GameTransport interface drift (SocketService has new methods)
+3. Local transport contract violations (response shape changes)
+4. Build failures
+
+The script provides defense-in-depth against semantic drift that wouldn't cause merge conflicts but could break runtime behavior.
 
 ## Completed Slices
 
@@ -109,9 +119,14 @@ Key files:
 - `ptcg-play/src/app/api/transport-mode.ts` - `isEmbeddedMode()` detection
 - `idg_mds/integration-test.html` - Integration test page
 
-## Phase H: Hardening (Current)
+## Phase H: Hardening (Complete) ✓
 
 Goal: Improve robustness and parity after core integration is functional.
+
+**Test summary**: 74 total hardening tests
+- H-1: 20 prompt roundtrip tests
+- H-2: 16 state serialization tests
+- H-4: 38 backend independence tests
 
 ### Slice H-1: Prompt Resolution Parity ✓
 - Verify all prompt types encode/decode/validate correctly
@@ -141,6 +156,20 @@ Goal: Improve robustness and parity after core integration is functional.
 - Exclusion verification: confirms game/core/core.ts, ranking-calculator, match-recorder, messager, bot-manager, bot-client, tasks/, client/ are NOT exported
 - Runtime tests: Store, CardManager, StateSerializer, SimpleTacticsAi all instantiable without backend deps
 - Note: Card set loading tests skipped due to Node 22 ES6 class inheritance issues (verified working by E2E Playwright tests)
+
+### Slice H-5: Rebaseability Guardrails ✓
+- Reduce silent runtime breakage risks when rebasing against upstream
+- Completed improvements:
+  1. **game-transport.sync-check.ts**: Compile-time assertion that GameTransport interface covers all SocketService methods. Build fails if upstream adds new methods that local transport doesn't implement.
+  2. **transport-lifecycle.service.ts**: Extract transport lifecycle logic from app.component.ts. Reduces from 136 to 86 lines, removes scattered `if(!isLocalMode)` guards that could miss upstream additions.
+  3. **local-game-transport.service.spec.ts**: Expanded contract tests from ~10 to ~35 tests covering response shapes, event emission patterns, GameTransport interface compliance.
+  4. **scripts/verify-after-rebase.sh**: Post-rebase verification script checking TypeScript compilation, interface sync, contract tests, and build.
+  5. **karma.conf.js**: Added ChromeHeadlessNoSandbox launcher for CI environments.
+
+Key rebaseability files:
+- `ptcg-play/src/app/api/game-transport.sync-check.ts` - Interface sync assertion
+- `ptcg-play/src/app/api/local/transport-lifecycle.service.ts` - Extracted lifecycle service
+- `scripts/verify-after-rebase.sh` - Post-rebase verification script
 
 ## Baseline Notes
 - `ptcg-play` depends on `ptcg-server` via `file:../ptcg-server`; server compile must happen before client install.
