@@ -13,7 +13,7 @@ server-test:
 
 server-test-upstream:
 	node -e "const fs=require('fs'); for (const p of ['ptcg-server/.nyc_output','ptcg-server/node_modules/.cache/nyc']) { fs.rmSync(p,{ recursive:true, force:true, maxRetries:5, retryDelay:100 }); }"
-	$(NODE18_NPM) --prefix ptcg-server run test
+	NODE_OPTIONS="--max-old-space-size=4096" $(NODE18_NPM) --prefix ptcg-server run test
 
 play-install:
 	$(NODE18_NPM) --prefix ptcg-play install
