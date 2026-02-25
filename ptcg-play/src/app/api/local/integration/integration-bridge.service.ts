@@ -26,6 +26,7 @@ import {
 } from './integration-types';
 import { CardCatalogService } from './card-catalog.service';
 import { LocalMatchFlowService } from '../local-match-flow.service';
+import { CardsBaseService } from '../../../shared/cards/cards-base.service';
 
 /**
  * Configuration for the integration bridge.
@@ -56,7 +57,8 @@ export class IntegrationBridgeService implements OnDestroy {
     private ngZone: NgZone,
     private router: Router,
     private cardCatalogService: CardCatalogService,
-    private localMatchFlowService: LocalMatchFlowService
+    private localMatchFlowService: LocalMatchFlowService,
+    private cardsBaseService: CardsBaseService
   ) {}
 
   /**
@@ -197,6 +199,10 @@ export class IntegrationBridgeService implements OnDestroy {
         );
         break;
 
+      case 'setCardImagesUrl':
+        this.handleSetCardImagesUrl(message.payload.url);
+        break;
+
       default:
         console.warn('[IntegrationBridge] Unknown message type:', (message as any).type);
     }
@@ -218,6 +224,34 @@ export class IntegrationBridgeService implements OnDestroy {
     this.sendMessage({
       type: 'deckValidation',
       payload: result,
+    });
+  }
+
+  private handleSetCardImagesUrl(jsonUrl: string): void {
+    if (!jsonUrl || typeof jsonUrl !== 'string') {
+      this.sendMessage({
+        type: 'cardImagesError',
+        payload: { error: 'Invalid JSON URL' },
+      });
+      return;
+    }
+
+    // Also save the URL itself to localStorage so it can be re-fetched on reload
+    localStorage.setItem('customCardImagesUrl', jsonUrl);
+
+    this.cardsBaseService.setScanUrl(jsonUrl).subscribe({
+      next: () => {
+        this.sendMessage({
+          type: 'cardImagesSet',
+          payload: { success: true },
+        });
+      },
+      error: (err) => {
+        this.sendMessage({
+          type: 'cardImagesError',
+          payload: { error: err?.message || 'Failed to fetch card images JSON' },
+        });
+      },
     });
   }
 

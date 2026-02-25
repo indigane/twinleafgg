@@ -204,6 +204,68 @@
     }
     .status-bar.ready { color: #4caf50; }
     .status-bar.error { color: #f44336; }
+    
+    /* Config Section */
+    .config-section {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+    .config-section label {
+      display: block;
+      font-size: 0.9rem;
+      color: #8892b0;
+      margin-bottom: 8px;
+    }
+    .config-input-group {
+      display: flex;
+      gap: 10px;
+    }
+    .config-input-group input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #fff;
+      outline: none;
+    }
+    .config-input-group input:focus {
+      border-color: #ffd700;
+    }
+    .config-input-group input::placeholder {
+      color: #5a6577;
+    }
+    .config-btn {
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #4a5568;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .config-btn:hover {
+      background: #5a6578;
+    }
+    .config-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .config-status {
+      display: block;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+    .config-status.success { color: #4caf50; }
+    .config-status.error { color: #f44336; }
+    .config-status.loading { color: #ffd700; }
   </style>
 </head>
 <body>
@@ -215,6 +277,16 @@
     
     <!-- Deck Selection View -->
     <div id="view-select" class="view active">
+      <!-- Card Images Configuration -->
+      <div class="config-section">
+        <label for="card-images-url">Card Images JSON URL:</label>
+        <div class="config-input-group">
+          <input type="text" id="card-images-url" placeholder="https://example.com/card-images.json">
+          <button id="btn-set-images" class="config-btn">Set</button>
+        </div>
+        <span id="images-status" class="config-status"></span>
+      </div>
+      
       <div class="deck-selection">
         <div class="deck-card" data-deck="lightning">
           <span class="type-badge lightning">Lightning</span>

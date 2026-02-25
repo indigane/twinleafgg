@@ -35,10 +35,18 @@ export interface StartMatchMessage {
   };
 }
 
+export interface SetCardImagesUrlMessage {
+  type: 'setCardImagesUrl';
+  payload: {
+    url: string;
+  };
+}
+
 export type InboundMessage =
   | GetCardCatalogMessage
   | ValidateDeckMessage
-  | StartMatchMessage;
+  | StartMatchMessage
+  | SetCardImagesUrlMessage;
 
 // ============================================================================
 // Message Types: Simulator → Outer Project
@@ -93,13 +101,29 @@ export interface MatchErrorMessage {
   };
 }
 
+export interface CardImagesSetMessage {
+  type: 'cardImagesSet';
+  payload: {
+    success: boolean;
+  };
+}
+
+export interface CardImagesErrorMessage {
+  type: 'cardImagesError';
+  payload: {
+    error: string;
+  };
+}
+
 export type OutboundMessage =
   | ReadyMessage
   | CardCatalogMessage
   | DeckValidationMessage
   | MatchStartedMessage
   | MatchEndedMessage
-  | MatchErrorMessage;
+  | MatchErrorMessage
+  | CardImagesSetMessage
+  | CardImagesErrorMessage;
 
 // ============================================================================
 // Data Types

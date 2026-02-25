@@ -101,6 +101,9 @@ const resultIcon = document.getElementById('result-icon');
 const resultTitle = document.getElementById('result-title');
 const resultReason = document.getElementById('result-reason');
 const deckCards = document.querySelectorAll('.deck-card');
+const cardImagesUrlInput = document.getElementById('card-images-url');
+const setImagesButton = document.getElementById('btn-set-images');
+const imagesStatus = document.getElementById('images-status');
 
 // =============================================================================
 // View Management
@@ -178,6 +181,67 @@ deckCards.forEach(card => {
     startButton.disabled = false;
     startButton.textContent = `Battle with ${STARTER_DECKS[selectedDeck].name}!`;
   });
+});
+
+// =============================================================================
+// Card Images URL Configuration
+// =============================================================================
+
+const CARD_IMAGES_URL_KEY = 'outerApp_cardImagesUrl';
+
+function loadSavedCardImagesUrl() {
+  const savedUrl = localStorage.getItem(CARD_IMAGES_URL_KEY);
+  if (savedUrl) {
+    cardImagesUrlInput.value = savedUrl;
+  }
+}
+
+function setCardImagesStatus(message, type) {
+  imagesStatus.textContent = message;
+  imagesStatus.className = 'config-status ' + type;
+}
+
+function handleSetCardImagesUrl() {
+  const url = cardImagesUrlInput.value.trim();
+  
+  if (!url) {
+    setCardImagesStatus('Please enter a URL', 'error');
+    return;
+  }
+  
+  // Basic URL validation
+  try {
+    new URL(url);
+  } catch (e) {
+    setCardImagesStatus('Invalid URL format', 'error');
+    return;
+  }
+  
+  if (!simulatorReady) {
+    setCardImagesStatus('Simulator not ready yet', 'error');
+    return;
+  }
+  
+  setCardImagesStatus('Loading...', 'loading');
+  setImagesButton.disabled = true;
+  
+  // Save URL to localStorage (for outer app persistence)
+  localStorage.setItem(CARD_IMAGES_URL_KEY, url);
+  
+  // Send to simulator
+  sendToSimulator({
+    type: 'setCardImagesUrl',
+    payload: { url }
+  });
+}
+
+setImagesButton.addEventListener('click', handleSetCardImagesUrl);
+
+// Allow pressing Enter to submit
+cardImagesUrlInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    handleSetCardImagesUrl();
+  }
 });
 
 // =============================================================================
@@ -268,6 +332,16 @@ window.addEventListener('message', (event) => {
     case 'deckValidation':
       console.log('Deck validation:', message.payload);
       break;
+      
+    case 'cardImagesSet':
+      setImagesButton.disabled = false;
+      setCardImagesStatus('Card images loaded successfully', 'success');
+      break;
+      
+    case 'cardImagesError':
+      setImagesButton.disabled = false;
+      setCardImagesStatus('Error: ' + message.payload.error, 'error');
+      break;
   }
 });
 
@@ -280,6 +354,9 @@ startButton.addEventListener('click', startMatch);
 // =============================================================================
 // Initialize
 // =============================================================================
+
+// Load saved card images URL
+loadSavedCardImagesUrl();
 
 // Load simulator on page load
 initializeSimulator();
