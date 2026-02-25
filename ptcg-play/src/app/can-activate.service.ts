@@ -6,7 +6,7 @@ import { SessionService } from './shared/session/session.service';
 import { TranslateService } from '@ngx-translate/core';
 import { AlertService } from './shared/alert/alert.service';
 import { LoginService } from './api/services/login.service';
-import { resolveTransportMode } from './api/transport-mode';
+import { resolveTransportMode, isEmbeddedMode } from './api/transport-mode';
 import { createLocalSessionSeed } from './api/local/local-session-seed';
 
 export const canActivateGuard: CanActivateFn = (
@@ -23,7 +23,9 @@ export const canActivateGuard: CanActivateFn = (
   const loggedUser = loggedUserId && sessionService.session.users[loggedUserId];
   const isLoggedIn = !!loggedUser;
 
-  if (!isLoggedIn && resolveTransportMode() === 'local') {
+  // Allow local session in local transport mode OR embedded mode (iframe)
+  // Embedded mode implies local transport since there's no backend connection
+  if (!isLoggedIn && (resolveTransportMode() === 'local' || isEmbeddedMode())) {
     sessionService.set(createLocalSessionSeed(sessionService.session.users));
     return true;
   }
