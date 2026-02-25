@@ -42,6 +42,7 @@ Thumbs.db
 !idg_mds/
 !idg_mds/*.md
 !idg_mds/**/*.md
+!idg_outer/README.md
 
 # Python
 /__pycache__
@@ -72,3 +73,7 @@ ptcg-server/implementedCardIds.json
 ptcg-server/generate-implemented-card-ids-json.js
 fetch-set-cards.sh
 fetch-all-sets.sh
+
+# Outer project build output
+idg_outer/simulator/
+idg_outer/*.png

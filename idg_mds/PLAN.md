@@ -34,7 +34,8 @@ Key requirements:
 6. ~~Execute Phase I: Integration API.~~ (Done)
 7. ~~Execute Phase P: Iframe packaging.~~ (Done)
 8. ~~Execute Phase H: Hardening passes.~~ (Done - 74 tests)
-9. Keep de-scoping discipline: do not migrate backend features not required for simulation runtime. (Ongoing)
+9. ~~Create sample outer project demonstrating integration.~~ (Done)
+10. Keep de-scoping discipline: do not migrate backend features not required for simulation runtime. (Ongoing)
 
 ## Post-Rebase Verification
 
@@ -170,6 +171,34 @@ Goal: Improve robustness and parity after core integration is functional.
 
 Key file:
 - `scripts/verify-after-rebase.sh` - Post-rebase verification script
+
+## Sample Outer Project (Complete) ✓
+
+Goal: Demonstrate end-to-end integration with a sample vanilla JS app.
+
+### Implementation
+- Created `idg_outer/` directory with:
+  - `index.html` - Deck selection UI with three starter decks
+  - `app.js` - postMessage communication with simulator iframe
+  - `serve.py` - Python server with SPA routing support
+  - `README.md` - Usage documentation
+- Added Makefile targets:
+  - `make outer-build` - Build simulator and copy to `idg_outer/simulator/`
+  - `make outer-serve` - Serve outer project at http://localhost:8080
+
+### Flow
+1. User selects a starter deck (Lightning/Fire/Water)
+2. Click "Battle" loads simulator in iframe
+3. Simulator auto-detects embedded mode, waits for `startMatch` message
+4. Outer app sends `startMatch` with player deck and bot deck
+5. Match plays out in simulator
+6. On match end, simulator sends `matchEnded` with result
+7. Outer app shows win/loss/draw result page
+
+### Verification
+Screenshots captured:
+- `idg_outer/screenshot-outer-app.png` - Deck selection UI
+- `idg_outer/simulator.png` - Simulator in embedded mode
 
 ## Baseline Notes
 - `ptcg-play` depends on `ptcg-server` via `file:../ptcg-server`; server compile must happen before client install.
