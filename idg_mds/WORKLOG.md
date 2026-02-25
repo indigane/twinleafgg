@@ -55,4 +55,18 @@ Run with `node idg_mds/<script>.cjs` from repo root.
 
 ## Entries
 
+### 2026-02-25: Fixed attack click bug in local mode
+
+**Problem**: Clicking attacks in the card info popup did nothing - no attack executed, no error shown.
+
+**Root cause**: Two issues in `local-game-transport.service.ts`:
+1. RxJS 6 vs 7 syntax incompatibility: `throwError(() => error)` emits the factory function itself in RxJS 6, not the error
+2. `GameError` objects from ptcg-server have a `message` property but aren't `Error` instances - the old code's `String(error)` produced `"[object Object]"`
+
+**Fix**: 
+- Changed to RxJS 6 syntax: `throwError(error)` directly
+- Added explicit handling for objects with `message` property: `throwError(new Error((error as {message: string}).message))`
+
+**Commit**: d6ac38d3
+
 (New entries below)
