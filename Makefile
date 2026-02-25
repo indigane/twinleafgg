@@ -22,7 +22,7 @@ play-build-local:
 	$(NODE18_NPM) --prefix ptcg-play run build:local
 
 play-smoke-local:
-	timeout 320s bash -lc 'npx -y playwright install chromium >/dev/null && $(NODE18_NPM) --prefix ptcg-play run start:local -- --host 127.0.0.1 --port 4200 > idg_mds/play-smoke.log 2>&1 & srv=$$!; sleep 35; npx -y playwright screenshot --timeout=60000 --wait-for-timeout=3000 "http://127.0.0.1:4200/?transport=local" idg_mds/play-smoke-local.png; code=$$?; kill $$srv 2>/dev/null || true; wait $$srv 2>/dev/null || true; exit $$code'
+	timeout 320s bash -lc '$(NODE18_NPM) --prefix ptcg-play run start:local -- --host 127.0.0.1 --port 4200 > idg_mds/play-smoke.log 2>&1 & srv=$$!; sleep 60; playwright screenshot --timeout=60000 --wait-for-timeout=3000 "http://127.0.0.1:4200/?transport=local" idg_mds/play-smoke-local.png; code=$$?; kill $$srv 2>/dev/null || true; wait $$srv 2>/dev/null || true; exit $$code'
 
 # Build simulator and copy to outer project for embedding
 outer-build: play-build-local
