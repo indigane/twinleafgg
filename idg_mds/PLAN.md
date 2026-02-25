@@ -31,9 +31,9 @@ Key requirements:
 3. ~~Define browser-first target architecture with runtime boundaries.~~ (Done)
 4. ~~Execute Slice A: runtime import surface + transport seam.~~ (Done)
 5. ~~Execute Slice B: single local game loop in-browser.~~ (Done)
-6. Execute Phase I: Integration API (current focus)
-7. Execute Phase P: Iframe packaging
-8. Execute Phase H: Hardening passes
+6. ~~Execute Phase I: Integration API.~~ (Done)
+7. ~~Execute Phase P: Iframe packaging.~~ (Done)
+8. Execute Phase H: Hardening passes (next focus)
 9. Keep de-scoping discipline: do not migrate backend features not required for simulation runtime. (Ongoing)
 
 ## Completed Slices
@@ -54,50 +54,62 @@ Key requirements:
 - Arbiter prompt resolution (CoinFlipPrompt, ShuffleDeckPrompt)
 - Full game flow verified working (Turn 1 → Turn 2 bot attacks → Turn 3)
 
-## Phase I: Integration API (Current)
+## Phase I: Integration API (Complete) ✓
 
 Goal: Define and implement the postMessage contract for outer project integration.
 
-### Slice I-1: PostMessage Contract Definition
-- Define message types: `startMatch`, `matchEnded`, `getCardCatalog`, `validateDeck`
-- Define response/event types and payload shapes
-- Document contract in `idg_mds/INTEGRATION.md`
+### Slice I-1: PostMessage Contract Definition ✓
+- Defined message types: `startMatch`, `matchEnded`, `getCardCatalog`, `validateDeck`
+- Defined response/event types and payload shapes
+- Documented contract in `idg_mds/INTEGRATION.md`
 
-### Slice I-2: Card Catalog API
-- Expose available cards with metadata (name, type, set, image, rules text)
-- Expose set information (id, name, card count)
-- Query interface: list all, filter by set, get card by id
-- Deck validation helper (returns issues, does not block)
+### Slice I-2: Card Catalog API ✓
+- `CardCatalogService` exposes cards with metadata (name, type, set, attacks, abilities)
+- Set information (code, name, card count)
+- Query interface: getCards (with filters), getSets, getCard by fullName
+- Deck validation: `validateDeck` returns issues (doesn't block)
 
-### Slice I-3: Match Configuration
-- Accept player deck specification (card ids + quantities)
-- Accept bot deck specification
-- Accept match settings (format, time limits, etc.)
-- Accept bot AI selection (default to SimpleTacticsAi for now)
+### Slice I-3: Match Configuration ✓
+- `IntegrationBridgeService.handleStartMatch` accepts:
+  - Player deck specification (card fullNames)
+  - Bot deck specification
+  - Match settings (format, time limits, bot difficulty)
 
-### Slice I-4: Match Lifecycle
-- `startMatch` message initiates game setup
-- Simulator emits `matchStarted` when ready
-- Simulator emits `matchEnded` with result (winner, win/loss from player perspective)
-- Error handling: `matchError` event for crashes/invalid states (outer project decides UI)
+### Slice I-4: Match Lifecycle ✓
+- `ready` message on initialization
+- `matchStarted` when game begins
+- `matchEnded` with result (win/loss/draw + reason)
+- `matchError` for crashes/invalid states
 
-## Phase P: Iframe Packaging
+Key integration files:
+- `ptcg-play/src/app/api/local/integration/integration-types.ts`
+- `ptcg-play/src/app/api/local/integration/card-catalog.service.ts`
+- `ptcg-play/src/app/api/local/integration/integration-bridge.service.ts`
+- `ptcg-play/src/app/api/local/integration/index.ts`
+
+## Phase P: Iframe Packaging (Complete) ✓
 
 Goal: Create standalone simulator entry point optimized for iframe embedding.
 
-### Slice P-1: Standalone Entry Point
-- Minimal chrome (no login, no lobby, no server selection)
-- Receives configuration via postMessage on load
-- Auto-starts match once config received
-- Reports result via postMessage on match end
+### Slice P-1: Standalone Entry Point ✓
+- Added `isEmbeddedMode()` detection in `transport-mode.ts`
+- Created `/embed` route with lazy-loaded `EmbeddedModule`
+- `EmbeddedComponent` initializes `IntegrationBridgeService` and shows waiting state
+- `AppComponent` hides toolbar and redirects to /embed in embedded mode
+- Simulator sends `ready` on load, waits for `startMatch` to begin match
 
-### Slice P-2: Integration Documentation
-- Usage guide for outer projects
-- Example integration code (vanilla JS)
-- Message contract reference
-- Deck format specification
+### Slice P-2: Integration Documentation ✓
+- Updated `INTEGRATION.md` with embedding instructions
+- Created `idg_mds/integration-test.html` for manual testing
+- Example code shows postMessage flow for card catalog, deck validation, match lifecycle
 
-## Phase H: Hardening (Post-Integration)
+Key files:
+- `ptcg-play/src/app/embedded/embedded.component.ts` - Embedded mode entry component
+- `ptcg-play/src/app/embedded/embedded.module.ts` - Lazy-loaded module
+- `ptcg-play/src/app/api/transport-mode.ts` - `isEmbeddedMode()` detection
+- `idg_mds/integration-test.html` - Integration test page
+
+## Phase H: Hardening (Current)
 
 Goal: Improve robustness and parity after core integration is functional.
 

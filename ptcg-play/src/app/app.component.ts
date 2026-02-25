@@ -15,7 +15,7 @@ import { environment } from '../environments/environment';
 import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
 import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
 import { ReconnectionDialogService } from './shared/services/reconnection-dialog.service';
-import { resolveTransportMode } from './api/transport-mode';
+import { resolveTransportMode, isEmbeddedMode } from './api/transport-mode';
 import { GAME_TRANSPORT, GameTransport } from './api/game-transport';
 
 @UntilDestroy()
@@ -29,10 +29,11 @@ export class AppComponent implements OnInit, OnDestroy {
   public isLoggedIn = false;
   public loggedUser: UserInfo | undefined;
   private authToken$: Observable<string>;
-  public showToolbar = true;
+  public showToolbar = !isEmbeddedMode();
   private reconnectTimer: any;
   private reconnectSnackRef: any;
   private readonly isLocalMode = resolveTransportMode() === 'local';
+  private readonly isEmbedded = isEmbeddedMode();
 
   constructor(
     private alertService: AlertService,
@@ -51,12 +52,21 @@ export class AppComponent implements OnInit, OnDestroy {
     setTimeout(() => this.onResize());
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
-        this.showToolbar = !event.urlAfterRedirects.startsWith('/maintenance');
+        // Hide toolbar on maintenance page and in embedded mode
+        this.showToolbar = !event.urlAfterRedirects.startsWith('/maintenance')
+          && !event.urlAfterRedirects.startsWith('/embed')
+          && !this.isEmbedded;
       }
     });
   }
 
   public ngOnInit() {
+    // In embedded mode, redirect to /embed if not already there
+    if (this.isEmbedded && !window.location.pathname.startsWith('/embed') && !window.location.pathname.startsWith('/table')) {
+      this.router.navigate(['/embed']);
+      return;
+    }
+
     this.authToken$
       .pipe(untilDestroyed(this))
       .subscribe(authToken => {

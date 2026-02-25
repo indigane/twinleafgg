@@ -28,3 +28,36 @@ export function resolveTransportMode(): RuntimeTransportMode {
 
   return 'socket';
 }
+
+/**
+ * Check if the app should run in embedded (iframe) mode.
+ *
+ * Detection order:
+ * 1. Query param: ?mode=embedded
+ * 2. Iframe detection: window.self !== window.top
+ *
+ * Embedded mode implies local transport mode.
+ */
+export function isEmbeddedMode(): boolean {
+  try {
+    if (typeof window !== 'undefined') {
+      // Explicit query param takes precedence
+      const queryMode = new URLSearchParams(window.location.search).get('mode');
+      if (queryMode === 'embedded') {
+        return true;
+      }
+
+      // Check if we're in an iframe
+      try {
+        return window.self !== window.top;
+      } catch {
+        // Cross-origin iframe - assume embedded
+        return true;
+      }
+    }
+  } catch {
+    // Ignore non-browser environments
+  }
+
+  return false;
+}

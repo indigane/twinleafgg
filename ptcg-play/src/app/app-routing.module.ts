@@ -27,6 +27,7 @@ import { SpectateComponent } from './spectate/spectate.component';
 import { UiShowcaseComponent } from './ui-showcase/ui-showcase.component';
 
 const routes: Routes = [
+  { path: 'embed', loadChildren: () => import('./embedded/embedded.module').then(m => m.EmbeddedModule) },
   { path: 'deck', component: DeckComponent, canActivate: [canActivateGuard] },
   { path: 'deck/:deckId/stats', component: DeckStatsComponent, canActivate: [canActivateGuard] },
   { path: 'deck/:deckId', component: DeckEditComponent, canActivate: [canActivateGuard] },

@@ -63,6 +63,8 @@ interface LocalRuntime {
   history: any[];
   botAi: SimpleTacticsAi;
   botRunning: boolean;
+  botDeck?: string[];  // Custom deck for bot, if specified
+  matchEndCallback?: (result: { winner: 'player' | 'bot' | 'draw'; reason: string }) => void;
 }
 
 @Injectable()
@@ -88,6 +90,14 @@ export class LocalGameTransportService implements GameTransport {
   private readonly runtimes: LocalRuntime[] = [];
   private nextGameId = 1;
   private lastKnownGameId?: number;
+
+  /** Pending bot decks for games not yet created */
+  private pendingBotDecks = new Map<number, string[]>();
+  private nextBotDeck: string[] | null = null;
+
+  /** Callbacks for match end events (for integration API) */
+  private matchEndCallbacks = new Map<number, (result: { winner: 'player' | 'bot' | 'draw'; reason: string }) => void>();
+  private nextMatchEndCallback: ((result: { winner: 'player' | 'bot' | 'draw'; reason: string }) => void) | null = null;
 
   public get connection(): Observable<boolean> {
     return this.connectionSubject.asObservable();
@@ -294,6 +304,43 @@ export class LocalGameTransportService implements GameTransport {
     // noop for initial local transport scaffold.
   }
 
+  /**
+   * Set a custom deck for the bot opponent for a specific game.
+   * Must be called before the game is created.
+   */
+  public setBotDeck(gameId: number, deck: string[]): void {
+    this.pendingBotDecks.set(gameId, deck);
+  }
+
+  /**
+   * Set a custom deck for the bot in the next game created.
+   * Used when the game ID is not yet known.
+   */
+  public setNextBotDeck(deck: string[]): void {
+    this.nextBotDeck = deck;
+  }
+
+  /**
+   * Set a callback to be invoked when a match ends.
+   * Used by the integration API to report match results.
+   */
+  public onMatchEnd(
+    gameId: number,
+    callback: (result: { winner: 'player' | 'bot' | 'draw'; reason: string }) => void
+  ): void {
+    this.matchEndCallbacks.set(gameId, callback);
+  }
+
+  /**
+   * Set a callback to be invoked when the next match ends.
+   * Used when the game ID is not yet known.
+   */
+  public onNextMatchEnd(
+    callback: (result: { winner: 'player' | 'bot' | 'draw'; reason: string }) => void
+  ): void {
+    this.nextMatchEndCallback = callback;
+  }
+
   private createGame(params: { deck: string[]; gameSettings?: GameSettings }): Observable<GameState> {
     // Ensure CardManager is populated before any game operations
     ensureCardManagerInitialized();
@@ -315,6 +362,30 @@ export class LocalGameTransportService implements GameTransport {
       botRunning: false
     };
 
+    // Check for a pending bot deck or pending match callback
+    // First check ID-specific, then "next" fields
+    let botDeck = this.pendingBotDecks.get(runtime.id);
+    if (botDeck) {
+      this.pendingBotDecks.delete(runtime.id);
+    } else if (this.nextBotDeck) {
+      botDeck = this.nextBotDeck;
+      this.nextBotDeck = null;
+    } else {
+      botDeck = params.deck;
+    }
+
+    let matchEndCallback = this.matchEndCallbacks.get(runtime.id);
+    if (matchEndCallback) {
+      this.matchEndCallbacks.delete(runtime.id);
+    } else if (this.nextMatchEndCallback) {
+      matchEndCallback = this.nextMatchEndCallback;
+      this.nextMatchEndCallback = null;
+    }
+
+    if (matchEndCallback) {
+      runtime.matchEndCallback = matchEndCallback;
+    }
+
     runtime.store = new Store({
       onStateChange: (state: State) => {
         // Handle arbiter prompts (CoinFlipPrompt, ShuffleDeckPrompt) before notifying clients
@@ -331,6 +402,9 @@ export class LocalGameTransportService implements GameTransport {
         this.notify('core:gameInfo', this.buildGameInfo(runtime));
 
         if (state.phase === GamePhase.FINISHED) {
+          // Report match result before cleanup
+          this.reportMatchResult(runtime, state);
+
           this.notify('core:deleteGame', runtime.id);
           this.removeRuntime(runtime.id);
         }
@@ -345,14 +419,14 @@ export class LocalGameTransportService implements GameTransport {
         scores: defaultStateScores,
         arbiter: defaultArbiterOptions
       },
-      params.deck
+      botDeck
     );
 
     runtime.store.state.rules = settings.rules;
     runtime.store.state.gameSettings = settings;
 
     runtime.store.dispatch(new AddPlayerAction(LOCAL_PLAYER_ID, LOCAL_PLAYER_NAME, params.deck));
-    runtime.store.dispatch(new AddPlayerAction(LOCAL_OPPONENT_ID, 'Local Opponent', params.deck));
+    runtime.store.dispatch(new AddPlayerAction(LOCAL_OPPONENT_ID, 'Local Opponent', botDeck));
 
     this.runtimes.push(runtime);
 
@@ -669,6 +743,87 @@ export class LocalGameTransportService implements GameTransport {
       }
     } finally {
       runtime.botRunning = false;
+    }
+  }
+
+  /**
+   * Determine match result and invoke callback if registered.
+   */
+  private reportMatchResult(runtime: LocalRuntime, state: State): void {
+    if (!runtime.matchEndCallback) {
+      return;
+    }
+
+    // Determine winner based on game state
+    let winner: 'player' | 'bot' | 'draw' = 'draw';
+    let reason = 'unknown';
+
+    // Find player and opponent
+    const playerIndex = state.players.findIndex(p => p.id === LOCAL_PLAYER_ID);
+    const botIndex = state.players.findIndex(p => p.id === LOCAL_OPPONENT_ID);
+
+    if (playerIndex === -1 || botIndex === -1) {
+      reason = 'game_incomplete';
+    } else {
+      const player = state.players[playerIndex];
+      const bot = state.players[botIndex];
+
+      // Check win conditions:
+      // 1. All prizes taken
+      const playerPrizeCount = player.prizes.reduce((sum, cl) => sum + cl.cards.length, 0);
+      const botPrizeCount = bot.prizes.reduce((sum, cl) => sum + cl.cards.length, 0);
+
+      if (playerPrizeCount === 0 && botPrizeCount > 0) {
+        winner = 'player';
+        reason = 'prizes';
+      } else if (botPrizeCount === 0 && playerPrizeCount > 0) {
+        winner = 'bot';
+        reason = 'prizes';
+      }
+
+      // 2. No Pokemon in play (knockout)
+      const playerHasPokemon = player.active.cards.length > 0 || player.bench.some(b => b.cards.length > 0);
+      const botHasPokemon = bot.active.cards.length > 0 || bot.bench.some(b => b.cards.length > 0);
+
+      if (!botHasPokemon && playerHasPokemon) {
+        winner = 'player';
+        reason = 'knockout';
+      } else if (!playerHasPokemon && botHasPokemon) {
+        winner = 'bot';
+        reason = 'knockout';
+      }
+
+      // 3. Deck out (couldn't draw)
+      // This is harder to detect after the fact, but we check deck emptiness
+      if (player.deck.cards.length === 0 && bot.deck.cards.length > 0) {
+        // Player might have decked out
+        if (winner === 'draw') {
+          winner = 'bot';
+          reason = 'deckout';
+        }
+      } else if (bot.deck.cards.length === 0 && player.deck.cards.length > 0) {
+        if (winner === 'draw') {
+          winner = 'player';
+          reason = 'deckout';
+        }
+      }
+
+      // 4. Concede (check winner field if available)
+      if (state.winner !== undefined) {
+        if (state.winner === playerIndex) {
+          winner = 'player';
+          if (reason === 'unknown') reason = 'opponent_concede';
+        } else if (state.winner === botIndex) {
+          winner = 'bot';
+          if (reason === 'unknown') reason = 'player_concede';
+        }
+      }
+    }
+
+    try {
+      runtime.matchEndCallback({ winner, reason });
+    } catch (e) {
+      console.error('[LocalGameTransport] Match end callback error:', e);
     }
   }
 
