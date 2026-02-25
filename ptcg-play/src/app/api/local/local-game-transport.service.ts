@@ -682,7 +682,7 @@ export class LocalGameTransportService implements GameTransport {
   private dispatchForGame(gameId: number, action: object): Observable<void> {
     const runtime = this.getRuntime(gameId);
     if (!runtime) {
-      return throwError(() => new Error(`Local game ${gameId} not found.`));
+      return throwError(new Error(`Local game ${gameId} not found.`));
     }
 
     try {
@@ -692,7 +692,17 @@ export class LocalGameTransportService implements GameTransport {
       return of(undefined);
     } catch (error) {
       runtime.history.pop();
-      return throwError(() => error instanceof Error ? error : new Error(String(error)));
+      // Handle GameError objects (which have a `message` property but aren't Error instances)
+      // as well as standard Error instances
+      // Note: Using throwError(error) directly for RxJS 6 compatibility
+      if (error instanceof Error) {
+        return throwError(error);
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        // GameError or similar objects with a message property
+        return throwError(new Error((error as { message: string }).message));
+      } else {
+        return throwError(new Error(String(error)));
+      }
     }
   }
 
