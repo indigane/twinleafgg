@@ -113,19 +113,27 @@ Key files:
 
 Goal: Improve robustness and parity after core integration is functional.
 
-### Slice H-1: Prompt Resolution Parity
+### Slice H-1: Prompt Resolution Parity ✓
 - Verify all prompt types encode/decode/validate correctly
 - Contract tests for prompt serialization
+- Created `prompt-roundtrip.spec.ts` with 20 passing tests
+- Covers: ChooseCardsPrompt, ChoosePokemonPrompt, ChooseEnergyPrompt, ConfirmPrompt,
+  ChooseAttackPrompt, MoveDamagePrompt, PutDamagePrompt, SelectPrompt, OrderCardsPrompt
 
-### Slice H-2: State Serialization Parity
+### Slice H-2: State Serialization Parity ✓
 - Roundtrip parity checks for representative game states
 - Regression tests for state restore
+- Created `state-roundtrip.spec.ts` with 16 passing tests
+- Covers: basic state, damage, energy attachments, bench Pokémon, game phases,
+  winner state, turn counter, special conditions, hand/discard/prizes, diff serialization,
+  card ID preservation, cardNames array preservation, player tracking properties
+- Key discovery: state.cardNames must be a dense array (IDs 0, 1, 2...) to survive JSON roundtrip
 
 ### Slice H-3: Session Persistence (Lower Priority)
 - May be unnecessary if iframe model = restart match on issues
 - Evaluate need based on real usage patterns
 
-### Slice H-4: Backend Independence Verification
+### Slice H-4: Backend Independence Verification (Next)
 - Explicit tests proving non-runtime backend features not required
 - Documentation of what's excluded and why
 
