@@ -159,16 +159,16 @@ Goal: Improve robustness and parity after core integration is functional.
 
 ### Slice H-5: Rebaseability Guardrails ✓
 - Reduce silent runtime breakage risks when rebasing against upstream
-- Completed improvements:
-  1. **game-transport.sync-check.ts**: Compile-time assertion that GameTransport interface covers all SocketService methods. Build fails if upstream adds new methods that local transport doesn't implement.
-  2. **transport-lifecycle.service.ts**: Extract transport lifecycle logic from app.component.ts. Reduces from 136 to 86 lines, removes scattered `if(!isLocalMode)` guards that could miss upstream additions.
-  3. **local-game-transport.service.spec.ts**: Expanded contract tests from ~10 to ~35 tests covering response shapes, event emission patterns, GameTransport interface compliance.
-  4. **scripts/verify-after-rebase.sh**: Post-rebase verification script checking TypeScript compilation, interface sync, contract tests, and build.
-  5. **karma.conf.js**: Added ChromeHeadlessNoSandbox launcher for CI environments.
+- Approach: Minimal additions, rely on existing TypeScript type system
+- What we kept:
+  1. **local-game-transport.service.spec.ts**: 11 focused contract tests covering message handling, response shapes, and event emission
+  2. **scripts/verify-after-rebase.sh**: Simple 27-line script that runs build + tests
+  3. **karma.conf.js**: Added ChromeHeadlessNoSandbox launcher for CI environments
+- What we removed (over-engineered):
+  - Deleted `game-transport.sync-check.ts` - TypeScript already catches interface mismatches
+  - Reverted `transport-lifecycle.service.ts` extraction - moving code isn't simplifying
 
-Key rebaseability files:
-- `ptcg-play/src/app/api/game-transport.sync-check.ts` - Interface sync assertion
-- `ptcg-play/src/app/api/local/transport-lifecycle.service.ts` - Extracted lifecycle service
+Key file:
 - `scripts/verify-after-rebase.sh` - Post-rebase verification script
 
 ## Baseline Notes

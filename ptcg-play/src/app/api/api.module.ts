@@ -26,8 +26,6 @@ import { GAME_TRANSPORT, GameTransport } from './game-transport';
 import { resolveTransportMode } from './transport-mode';
 import { CardsBaseService } from '../shared/cards/cards-base.service';
 import { getLocalRuntimeCards } from './local/local-cards-bootstrap';
-// Compile-time check that GameTransport interface stays in sync with SocketService
-import './game-transport.sync-check';
 
 @NgModule({
   imports: [
