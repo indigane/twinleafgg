@@ -1,0 +1,8 @@
+# Build output
+simulator/
+
+# Screenshots
+*.png
+
+# Allow README (override root *.md ignore)
+!README.md

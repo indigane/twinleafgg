@@ -1,0 +1,5 @@
+# Log files
+*.log
+
+# Allow markdown files (override root *.md ignore)
+!*.md
