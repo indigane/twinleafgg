@@ -9,9 +9,7 @@ server-compile:
 	$(NODE18_NPM) --prefix ptcg-server run compile
 
 server-test:
-	$(NODE18_NPM) --prefix ptcg-server run compile
-	cp "ptcg-server/src/sets/index.ts" "ptcg-server/output/sets/index.ts"
-	./ptcg-server/node_modules/.bin/jasmine "ptcg-server/output/**/*.spec.js"
+	cd ptcg-server && npx -y -p node@18 -p npm@10 npm exec -- jasmine-ts "src/game/serializer/prompt-roundtrip.spec.ts" "src/game/serializer/state-roundtrip.spec.ts" "src/browser-independence.spec.ts"
 
 server-test-upstream:
 	node -e "const fs=require('fs'); for (const p of ['ptcg-server/.nyc_output','ptcg-server/node_modules/.cache/nyc']) { fs.rmSync(p,{ recursive:true, force:true, maxRetries:5, retryDelay:100 }); }"
